@@ -1,5 +1,7 @@
 package com.example.focustrace.ai
 
+import org.json.JSONObject
+
 /**
  * Pure Kotlin AI engine responsible for:
  * 1. Validating input data and determining if baseline focus metrics are sufficient.
@@ -84,6 +86,8 @@ object AiInsightEngine {
 
     /**
      * Parses and validates raw JSON text returned by the model.
+     * Uses robust JSONObject parsing with Regex fallback to prevent validation failures
+     * on complex inputs (e.g., High Interruption Data).
      * Enforces schema rules:
      * - recommendedDurationMinutes in 15..120
      * - insights count in 2..3 non-blank strings
@@ -92,26 +96,59 @@ object AiInsightEngine {
     fun parseAndValidateResponse(jsonString: String, modelName: String = "gemini-3.5-flash-lite"): AiInsightResult {
         val cleanJson = jsonString.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
 
-        val durationMatch = Regex(""""recommendedDurationMinutes"\s*:\s*(\d+)""").find(cleanJson)
-            ?: throw IllegalArgumentException("Missing or invalid 'recommendedDurationMinutes' field")
-        val duration = durationMatch.groupValues[1].toIntOrNull()
-            ?: throw IllegalArgumentException("Duration is not a valid integer")
+        val jsonObject = try {
+            JSONObject(cleanJson)
+        } catch (e: Exception) {
+            // Fallback: extract substring between first '{' and last '}'
+            val firstBrace = cleanJson.indexOf('{')
+            val lastBrace = cleanJson.lastIndexOf('}')
+            if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace) {
+                try {
+                    JSONObject(cleanJson.substring(firstBrace, lastBrace + 1))
+                } catch (_: Exception) {
+                    throw IllegalArgumentException("Failed to parse response as JSON: ${e.message}")
+                }
+            } else {
+                throw IllegalArgumentException("Failed to parse response as JSON: ${e.message}")
+            }
+        }
+
+        val duration = if (jsonObject.has("recommendedDurationMinutes")) {
+            jsonObject.optInt("recommendedDurationMinutes", -1)
+        } else {
+            val durationMatch = Regex(""""recommendedDurationMinutes"\s*:\s*(\d+)""").find(cleanJson)
+            durationMatch?.groupValues?.get(1)?.toIntOrNull() ?: -1
+        }
 
         if (duration !in 15..120) {
             throw IllegalArgumentException("Recommended duration ($duration mins) is out of range (15..120)")
         }
 
-        val insightsArrayMatch = Regex(""""insights"\s*:\s*\[([\s\S]*?)]""").find(cleanJson)
-            ?: throw IllegalArgumentException("Missing 'insights' array field")
-        val rawInsightsContent = insightsArrayMatch.groupValues[1]
-
-        val insightMatches = Regex("""\s*"([^"\\]*(?:\\.[^"\\]*)*)"\s*""").findAll(rawInsightsContent)
-        val insights = insightMatches.map { match ->
-            match.groupValues[1]
-                .replace("\\\"", "\"")
-                .replace("\\n", "\n")
-                .trim()
-        }.filter { it.isNotBlank() }.toList()
+        val jsonArray = jsonObject.optJSONArray("insights")
+        val insights = mutableListOf<String>()
+        if (jsonArray != null) {
+            for (i in 0 until jsonArray.length()) {
+                val item = jsonArray.optString(i)?.trim()
+                if (!item.isNullOrBlank()) {
+                    insights.add(item)
+                }
+            }
+        } else {
+            val insightsArrayMatch = Regex(""""insights"\s*:\s*\[([\s\S]*?)]""").find(cleanJson)
+            if (insightsArrayMatch != null) {
+                val rawInsightsContent = insightsArrayMatch.groupValues[1]
+                val insightMatches = Regex("""\s*"([^"\\]*(?:\\.[^"\\]*)*)"\s*""").findAll(rawInsightsContent)
+                for (match in insightMatches) {
+                    val text = match.groupValues[1]
+                        .replace("\\\"", "\"")
+                        .replace("\\n", "\n")
+                        .trim()
+                    if (text.isNotBlank()) {
+                        insights.add(text)
+                    }
+                }
+            }
+        }
 
         if (insights.size !in 2..3) {
             throw IllegalArgumentException("Expected 2 to 3 insights, but parsed ${insights.size}")
