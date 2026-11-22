@@ -1,0 +1,15 @@
+{
+  "name": "focustrace-ai-proxy",
+  "version": "1.0.0",
+  "description": "Node.js proxy server for FocusTrace F-06 AI Insights",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
