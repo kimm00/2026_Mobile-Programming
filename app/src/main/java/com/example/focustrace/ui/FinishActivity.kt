@@ -3,6 +3,7 @@ package com.example.focustrace.ui
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -44,6 +45,8 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         const val EXTRA_SESSION_ID = "extra_session_id"
         // Debug test flag to force sensor unavailable in emulator/debug builds (set to false after testing)
         private const val FORCE_SENSOR_UNAVAILABLE_FOR_TEST = false
+        private const val KEY_MISSION_FINISHED = "key_mission_finished"
+        private const val KEY_CHOSEN_SKIP = "key_chosen_skip"
     }
 
     private lateinit var binding: ActivityFinishBinding
@@ -51,6 +54,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     private var targetSessionId: Long = -1L
     private var currentSession: SessionEntity? = null
+    private var missionFinishedOrExited = false
+    private var hasChosenSkip = false
+    private lateinit var backPressedCallback: OnBackPressedCallback
 
     private var lastVibratedCount = 0
 
@@ -109,6 +115,23 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             insets
         }
 
+        if (savedInstanceState != null) {
+            missionFinishedOrExited = savedInstanceState.getBoolean(KEY_MISSION_FINISHED, false)
+            hasChosenSkip = savedInstanceState.getBoolean(KEY_CHOSEN_SKIP, false)
+        }
+
+        backPressedCallback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isNavigationAllowed()) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                } else {
+                    Toast.makeText(this@FinishActivity, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, backPressedCallback)
+
         targetSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
 
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -119,9 +142,19 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         loadSessionData()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_MISSION_FINISHED, missionFinishedOrExited)
+        outState.putBoolean(KEY_CHOSEN_SKIP, hasChosenSkip)
+    }
+
     private fun setupListeners() {
         binding.btnBack.setOnClickListener {
-            finish()
+            if (isNavigationAllowed()) {
+                finish()
+            } else {
+                Toast.makeText(this, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnSaveReflection.setOnClickListener {
@@ -144,11 +177,15 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         }
 
         binding.btnDone.setOnClickListener {
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            if (isNavigationAllowed()) {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                startActivity(intent)
+                finish()
+            } else {
+                Toast.makeText(this, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
             }
-            startActivity(intent)
-            finish()
         }
     }
 
@@ -269,6 +306,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         } else {
             binding.cardStretchMission.visibility = View.GONE
         }
+        updateBackAndNavigationState()
     }
 
     private fun formatTimelineTime(ms: Long): String {
@@ -785,6 +823,8 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 }
                 binding.btnStartStretch.isEnabled = false
                 binding.tvSkipStretch.isEnabled = false
+                missionFinishedOrExited = true
+                updateBackAndNavigationState()
                 return@launch
             }
 
@@ -821,6 +861,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             stretchDetector?.skipMission()
             stretchHandler.removeCallbacks(stretchTimerRunnable)
             sensorManager.unregisterListener(this)
+            hasChosenSkip = true
+            missionFinishedOrExited = true
+            updateBackAndNavigationState()
 
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) {
@@ -879,6 +922,8 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 stretchHandler.removeCallbacks(stretchTimerRunnable)
                 sensorManager.unregisterListener(this)
                 saveStretchResult(targetSessionId, "SUCCESS", count)
+                missionFinishedOrExited = true
+                updateBackAndNavigationState()
                 binding.btnStartStretch.text = "Mission Completed"
                 binding.btnStartStretch.isEnabled = false
                 binding.tvSkipStretch.isEnabled = false
@@ -888,12 +933,16 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 stretchHandler.removeCallbacks(stretchTimerRunnable)
                 sensorManager.unregisterListener(this)
                 saveStretchResult(targetSessionId, "FAILED", count)
+                missionFinishedOrExited = true
+                updateBackAndNavigationState()
                 binding.btnStartStretch.text = "Mission Failed"
                 binding.btnStartStretch.isEnabled = false
                 binding.tvSkipStretch.isEnabled = false
                 "❌ MISSION FAILED (Time Limit)"
             }
             StretchMotionDetector.MissionState.SKIPPED -> {
+                missionFinishedOrExited = true
+                updateBackAndNavigationState()
                 binding.btnStartStretch.text = "Mission Skipped"
                 binding.btnStartStretch.isEnabled = false
                 binding.tvSkipStretch.isEnabled = false
@@ -921,6 +970,20 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     )
                 }
             }
+        }
+    }
+
+    private fun isNavigationAllowed(): Boolean {
+        if (binding.cardStretchMission.visibility != View.VISIBLE) {
+            return true
+        }
+        return missionFinishedOrExited || hasChosenSkip
+    }
+
+    private fun updateBackAndNavigationState() {
+        val allowed = isNavigationAllowed()
+        if (::backPressedCallback.isInitialized) {
+            backPressedCallback.isEnabled = !allowed
         }
     }
 }
