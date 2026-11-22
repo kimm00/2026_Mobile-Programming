@@ -28,7 +28,7 @@ class DefaultFirebaseAiClient(
 ) : FirebaseAiClient {
 
     companion object {
-        const val DEFAULT_SERVER_URL = "http://10.0.2.2:8080/api/ai/generate"
+        const val DEFAULT_SERVER_URL = "https://blank-shadiness-sulphuric.ngrok-free.dev/api/ai/generate"
         private const val TAG = "FirebaseAiClient"
         private const val TEST_TAG = "AiTest"
     }
