@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -50,6 +51,27 @@ class FirebaseAuthRepository(
                         } else {
                             val exception = task.exception
                             continuation.resume(AuthResult.Error(mapError(exception)))
+                        }
+                    }
+                }
+        }
+    }
+
+    override suspend fun signInWithGoogle(idToken: String): AuthResult {
+        return suspendCancellableCoroutine { continuation ->
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            auth.signInWithCredential(credential)
+                .addOnCompleteListener { task ->
+                    if (continuation.isActive) {
+                        if (task.isSuccessful) {
+                            continuation.resume(AuthResult.Success)
+                        } else {
+                            val exception = task.exception
+                            if (exception is FirebaseAuthInvalidCredentialsException) {
+                                continuation.resume(AuthResult.Error("Google sign-in failed. Please try again."))
+                            } else {
+                                continuation.resume(AuthResult.Error(mapError(exception)))
+                            }
                         }
                     }
                 }
