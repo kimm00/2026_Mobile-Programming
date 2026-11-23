@@ -21,6 +21,7 @@ import com.example.focustrace.databinding.ActivityPrepareBinding
 import com.example.focustrace.databinding.DialogAddSubjectBinding
 import com.example.focustrace.detection.BatteryOptimizationHelper
 import com.example.focustrace.detection.FocusService
+import com.example.focustrace.detection.UsageStatsHelper
 import com.example.focustrace.sessionRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -491,6 +492,18 @@ class PrepareActivity : AppCompatActivity() {
             }
 
             if (!isValid) return@setOnClickListener
+
+            if (!UsageStatsHelper.hasUsageStatsPermission(this)) {
+                AlertDialog.Builder(this)
+                    .setTitle("Usage access needed")
+                    .setMessage("FocusTrace needs usage access to record which apps you open during a session. Turn it on for FocusTrace, then come back and tap START again.")
+                    .setPositiveButton("Open Settings") { _, _ ->
+                        UsageStatsHelper.openUsageStatsSettings(this)
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+                return@setOnClickListener
+            }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(
