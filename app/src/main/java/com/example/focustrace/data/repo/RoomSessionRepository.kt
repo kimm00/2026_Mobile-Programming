@@ -7,10 +7,18 @@ import com.example.focustrace.data.db.entity.AppUsageEntity
 import com.example.focustrace.data.db.entity.DeviceStateEntity
 import com.example.focustrace.data.db.entity.SessionEntity
 import com.example.focustrace.data.db.entity.StretchMissionEntity
+import com.example.focustrace.data.remote.SessionBackupRemote
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 class RoomSessionRepository(
     private val dao: SessionDao,
+    private val backupRemote: SessionBackupRemote? = null,
+    private val authRepository: AuthRepository? = null,
+    private val backupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : SessionRepository {
 
     override suspend fun startSession(
@@ -127,6 +135,12 @@ class RoomSessionRepository(
             earphoneMs = earphoneMs,
             faceDownMs = faceDownMs,
         )
+
+        val remote = backupRemote ?: return
+        val uid = authRepository?.currentUserId() ?: return
+        val finished = dao.getSessionById(sessionId) ?: return
+        if (finished.isSample) return
+        backupScope.launch { remote.uploadSession(uid, finished) }
     }
 
     private fun calculateDeviceStateMs(
