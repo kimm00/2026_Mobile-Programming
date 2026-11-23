@@ -15,11 +15,21 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.focustrace.MainActivity
+import com.example.focustrace.R
 import com.example.focustrace.authRepository
 import com.example.focustrace.data.repo.AuthResult
 import com.example.focustrace.databinding.ActivityLoginBinding
 import com.example.focustrace.detection.UsageStatsHelper
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -78,12 +88,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun setupAuthListeners() {
         binding.btnLoginGoogle.setOnClickListener {
-            // Placeholder notice for Firebase Auth / Google Sign-In Integration (Track C)
-            Toast.makeText(
-                this,
-                "Firebase Auth & Google 로그인 연동 예정 (담당자 C 구역)",
-                Toast.LENGTH_LONG
-            ).show()
+            signInWithGoogle()
         }
 
         binding.btnLoginEmail.setOnClickListener {
@@ -105,6 +110,48 @@ class LoginActivity : AppCompatActivity() {
 
         binding.btnGoOnboarding.setOnClickListener {
             startActivity(Intent(this, OnboardingActivity::class.java))
+        }
+    }
+
+    private fun signInWithGoogle() {
+        binding.btnLoginGoogle.isEnabled = false
+        val credentialManager = CredentialManager.create(this)
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(getString(R.string.default_web_client_id))
+            .build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+
+        lifecycleScope.launch {
+            try {
+                val credential = credentialManager.getCredential(this@LoginActivity, request).credential
+                if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                    when (val result = authRepository.signInWithGoogle(idToken)) {
+                        is AuthResult.Success -> goToNextScreen()
+                        is AuthResult.Error -> {
+                            Snackbar.make(binding.root, result.message, Snackbar.LENGTH_LONG).show()
+                            binding.btnLoginGoogle.isEnabled = true
+                        }
+                    }
+                } else {
+                    Snackbar.make(binding.root, "Google sign-in failed. Please try again.", Snackbar.LENGTH_LONG).show()
+                    binding.btnLoginGoogle.isEnabled = true
+                }
+            } catch (_: GetCredentialCancellationException) {
+                binding.btnLoginGoogle.isEnabled = true
+            } catch (_: NoCredentialException) {
+                Snackbar.make(binding.root, "No Google account found on this device.", Snackbar.LENGTH_LONG).show()
+                binding.btnLoginGoogle.isEnabled = true
+            } catch (_: GetCredentialException) {
+                Snackbar.make(binding.root, "Google sign-in failed. Please try again.", Snackbar.LENGTH_LONG).show()
+                binding.btnLoginGoogle.isEnabled = true
+            } catch (_: GoogleIdTokenParsingException) {
+                Snackbar.make(binding.root, "Google sign-in failed. Please try again.", Snackbar.LENGTH_LONG).show()
+                binding.btnLoginGoogle.isEnabled = true
+            }
         }
     }
 
