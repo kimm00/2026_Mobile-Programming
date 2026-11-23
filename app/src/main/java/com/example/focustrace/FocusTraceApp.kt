@@ -3,6 +3,7 @@ package com.example.focustrace
 import android.app.Application
 import android.content.Context
 import com.example.focustrace.data.db.AppDatabase
+import com.example.focustrace.data.remote.SessionBackupRemote
 import com.example.focustrace.data.repo.AuthRepository
 import com.example.focustrace.data.repo.FirebaseAuthRepository
 import com.example.focustrace.data.repo.ReportRepository
@@ -17,7 +18,7 @@ class FocusTraceApp : Application() {
     }
 
     val sessionRepository: SessionRepository by lazy {
-        RoomSessionRepository(database.sessionDao())
+        RoomSessionRepository(database.sessionDao(), SessionBackupRemote(), authRepository)
     }
 
     val reportRepository: ReportRepository by lazy {
