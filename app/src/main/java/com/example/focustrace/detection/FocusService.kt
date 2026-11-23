@@ -14,6 +14,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -24,6 +27,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.focustrace.FocusTraceApp
 import com.example.focustrace.R
+import com.example.focustrace.data.db.entity.DeviceStateEntity
 import com.example.focustrace.data.db.entity.RefocusAlertEntity
 import com.example.focustrace.data.repo.SessionStatus
 import com.example.focustrace.sessionRepository
@@ -70,6 +74,20 @@ class FocusService : Service() {
     private var activeAlertPackageName: String? = null
     private var activeAlertFiredAt: Long = 0L
     private var lastRefocusCheckTimeMs: Long = 0L
+
+    private val earphoneDetector = EarphoneDetector()
+    private var isAudioCallbackRegistered = false
+    private var lastAudioSessionId = -1L
+
+    private val audioDeviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+            checkEarphoneState()
+        }
+
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+            checkEarphoneState()
+        }
+    }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -284,6 +302,7 @@ class FocusService : Service() {
                 isStopping = true
                 cancelAutoCompleteAlarm()
                 unregisterScreenReceiver()
+                unregisterAudioDeviceCallback()
 
                 val finalUnlockTime = lastUnlockTimeMs
                 val finalEndTime = System.currentTimeMillis()
@@ -386,10 +405,21 @@ class FocusService : Service() {
         newGoalMinutes: Int,
         isResume: Boolean
     ) {
+        val now = System.currentTimeMillis()
+
+        if (lastAudioSessionId > 0L && lastAudioSessionId != newSessionId && earphoneDetector.isEarphoneConnected) {
+            val oldId = lastAudioSessionId
+            serviceScope.launch {
+                val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                dao.closeDeviceState(oldId, "EARPHONE", now)
+            }
+        }
+        earphoneDetector.reset()
+        lastAudioSessionId = newSessionId
+
         sessionId = newSessionId
         goalMinutes = newGoalMinutes
         isStopping = false
-        val now = System.currentTimeMillis()
         isSessionStartEpisode = true
 
         val powerManager = getSystemService(POWER_SERVICE) as? PowerManager
@@ -447,6 +477,7 @@ class FocusService : Service() {
             )
 
             registerScreenReceiver()
+            registerAudioDeviceCallback()
             updateNotification()
 
             if (isUnlockedAndInteractive) {
@@ -561,6 +592,7 @@ class FocusService : Service() {
 
         cancelAutoCompleteAlarm()
         unregisterScreenReceiver()
+        unregisterAudioDeviceCallback()
 
         val finalUnlockTime = lastUnlockTimeMs
         val finalStartFlag = isSessionStartEpisode
@@ -830,8 +862,76 @@ class FocusService : Service() {
         isReceiverRegistered = false
     }
 
+    private fun checkEarphoneState() {
+        val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return
+        val currentDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val deviceTypes = currentDevices.map { it.type }
+        handleEarphoneDeviceTypes(deviceTypes)
+    }
+
+    private fun handleEarphoneDeviceTypes(deviceTypes: List<Int>) {
+        val activeSessionId = sessionId
+        if (activeSessionId <= 0L || isStopping) return
+
+        val now = System.currentTimeMillis()
+        val change = earphoneDetector.updateDevices(deviceTypes)
+
+        when (change) {
+            EarphoneStateChange.CONNECTED -> {
+                Log.d(TAG, "Earphones connected for session $activeSessionId at $now")
+                serviceScope.launch {
+                    val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                    dao.insertDeviceState(
+                        DeviceStateEntity(
+                            sessionId = activeSessionId,
+                            type = "EARPHONE",
+                            startAt = now
+                        )
+                    )
+                }
+            }
+
+            EarphoneStateChange.DISCONNECTED -> {
+                Log.d(TAG, "Earphones disconnected for session $activeSessionId at $now")
+                serviceScope.launch {
+                    val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                    dao.closeDeviceState(activeSessionId, "EARPHONE", now)
+                }
+            }
+
+            EarphoneStateChange.NO_CHANGE -> {
+                // No change
+            }
+        }
+    }
+
+    private fun registerAudioDeviceCallback() {
+        if (!isAudioCallbackRegistered) {
+            val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
+            if (audioManager != null) {
+                audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
+                isAudioCallbackRegistered = true
+            }
+        }
+        checkEarphoneState()
+    }
+
+    private fun unregisterAudioDeviceCallback() {
+        if (!isAudioCallbackRegistered) return
+
+        val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
+        try {
+            audioManager?.unregisterAudioDeviceCallback(audioDeviceCallback)
+        } catch (e: Exception) {
+            Log.w(TAG, "Audio device callback unregister failed", e)
+        }
+        isAudioCallbackRegistered = false
+        earphoneDetector.reset()
+    }
+
     override fun onDestroy() {
         unregisterScreenReceiver()
+        unregisterAudioDeviceCallback()
         cancelAutoCompleteAlarm()
         stopRefocusMonitoring(System.currentTimeMillis())
         serviceJob.cancel()
