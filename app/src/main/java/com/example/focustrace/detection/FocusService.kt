@@ -17,11 +17,18 @@ import android.content.pm.ServiceInfo
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.ResultReceiver
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -79,6 +86,11 @@ class FocusService : Service() {
     private var isAudioCallbackRegistered = false
     private var lastAudioSessionId = -1L
 
+    private val faceDownDetector = FaceDownDetector()
+    private var activeSensorEventListener: SensorEventListener? = null
+    private var activeSensor: Sensor? = null
+    private var lastFaceDownSessionId = -1L
+
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
             checkEarphoneState()
@@ -102,13 +114,39 @@ class FocusService : Service() {
             }
 
             when (intent?.action) {
+                Intent.ACTION_SCREEN_ON -> {
+                    stopFaceDownSensorSampling()
+                    val activeId = sessionId
+                    if (activeId > 0L) {
+                        Log.d(TAG, "SCREEN_ON: closing FACE_DOWN device state for session $activeId at $now")
+                        serviceScope.launch {
+                            val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                            dao.closeDeviceState(activeId, "FACE_DOWN", now)
+                        }
+                    }
+                }
+
                 Intent.ACTION_USER_PRESENT -> {
+                    stopFaceDownSensorSampling()
                     lastUnlockTimeMs = now
                     startRefocusMonitoring(now)
                     Log.d(TAG, "USER_PRESENT: $now")
+                    val activeId = sessionId
+                    if (activeId > 0L) {
+                        serviceScope.launch {
+                            val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                            dao.closeDeviceState(activeId, "FACE_DOWN", now)
+                        }
+                    }
                 }
 
                 Intent.ACTION_SCREEN_OFF -> {
+                    stopFaceDownSensorSampling()
+                    val activeId = sessionId
+                    if (activeId > 0L) {
+                        startFaceDownDetection(activeId, now)
+                    }
+
                     stopRefocusMonitoring(now)
                     if (lastUnlockTimeMs == 0L) return
 
@@ -300,6 +338,15 @@ class FocusService : Service() {
 
                 Log.d(TAG, "Stopping session id=$sessionId")
                 isStopping = true
+                stopFaceDownSensorSampling()
+                val stopSessionId = sessionId
+                if (stopSessionId > 0L) {
+                    serviceScope.launch {
+                        val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                        dao.closeDeviceState(stopSessionId, "FACE_DOWN", System.currentTimeMillis())
+                        Log.d(TAG, "Closed FACE_DOWN device state on stop for session $stopSessionId")
+                    }
+                }
                 cancelAutoCompleteAlarm()
                 unregisterScreenReceiver()
                 unregisterAudioDeviceCallback()
@@ -416,6 +463,17 @@ class FocusService : Service() {
         }
         earphoneDetector.reset()
         lastAudioSessionId = newSessionId
+
+        stopFaceDownSensorSampling()
+        if (lastFaceDownSessionId > 0L && lastFaceDownSessionId != newSessionId) {
+            val oldId = lastFaceDownSessionId
+            serviceScope.launch {
+                val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                dao.closeDeviceState(oldId, "FACE_DOWN", now)
+                Log.d(TAG, "Closed FACE_DOWN device state on session switch for old session $oldId at $now")
+            }
+        }
+        lastFaceDownSessionId = newSessionId
 
         sessionId = newSessionId
         goalMinutes = newGoalMinutes
@@ -838,6 +896,7 @@ class FocusService : Service() {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
         }
 
         ContextCompat.registerReceiver(
@@ -848,6 +907,98 @@ class FocusService : Service() {
         )
 
         isReceiverRegistered = true
+    }
+
+    private fun startFaceDownDetection(targetSessionId: Long, screenOffTime: Long) {
+        if (targetSessionId <= 0L || isStopping) return
+
+        val sensorManager = getSystemService(SENSOR_SERVICE) as? SensorManager ?: return
+        val gravitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY)
+        val sensor = gravitySensor ?: sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
+
+        stopFaceDownSensorSampling()
+
+        val samples = mutableListOf<Float>()
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val z = event.values[2]
+                samples.add(z)
+                if (faceDownDetector.checkConsecutiveSamples(samples, 5)) {
+                    stopFaceDownSensorSampling()
+
+                    serviceScope.launch {
+                        val dao = (applicationContext as FocusTraceApp).database.sessionDao()
+                        val isOpen = dao.getDeviceStates(targetSessionId).any { it.type == "FACE_DOWN" && it.endAt == null }
+                        if (!isOpen) {
+                            Log.d(TAG, "Face down detected for session $targetSessionId at $screenOffTime (z=$z)")
+                            dao.insertDeviceState(
+                                DeviceStateEntity(
+                                    sessionId = targetSessionId,
+                                    type = "FACE_DOWN",
+                                    startAt = screenOffTime
+                                )
+                            )
+                            playShortVibration()
+                        }
+                    }
+                }
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+
+        activeSensor = sensor
+        activeSensorEventListener = listener
+
+        try {
+            sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register face down sensor listener", e)
+            activeSensor = null
+            activeSensorEventListener = null
+            return
+        }
+
+        serviceScope.launch {
+            try {
+                delay(3000L)
+            } catch (_: Exception) {}
+            finally {
+                stopFaceDownSensorSampling()
+            }
+        }
+    }
+
+    private fun stopFaceDownSensorSampling() {
+        val sManager = getSystemService(SENSOR_SERVICE) as? SensorManager
+        val listener = activeSensorEventListener
+        if (sManager != null && listener != null) {
+            try {
+                sManager.unregisterListener(listener)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to unregister face down sensor listener", e)
+            }
+        }
+        activeSensor = null
+        activeSensorEventListener = null
+    }
+
+    private fun playShortVibration() {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            vibratorManager?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(VIBRATOR_SERVICE) as? Vibrator
+        }
+
+        if (vibrator?.hasVibrator() == true) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createOneShot(100L, VibrationEffect.DEFAULT_AMPLITUDE))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(100L)
+            }
+        }
     }
 
     private fun unregisterScreenReceiver() {
@@ -930,6 +1081,7 @@ class FocusService : Service() {
     }
 
     override fun onDestroy() {
+        stopFaceDownSensorSampling()
         unregisterScreenReceiver()
         unregisterAudioDeviceCallback()
         cancelAutoCompleteAlarm()
