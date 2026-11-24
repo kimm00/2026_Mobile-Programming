@@ -24,6 +24,7 @@ class JournalPostRemote(
                                 JournalPost(
                                     id = doc.id,
                                     sessionId = doc.getLong("sessionId"),
+                                    sessionStartAt = doc.getLong("sessionStartAt"),
                                     subject = doc.getString("subject") ?: "",
                                     focusMinutes = (doc.getLong("focusMinutes") ?: 0L).toInt(),
                                     text = doc.getString("text") ?: "",
@@ -43,6 +44,7 @@ class JournalPostRemote(
     suspend fun addPost(uid: String, post: JournalPost): String? {
         val data = hashMapOf(
             "sessionId" to post.sessionId,
+            "sessionStartAt" to post.sessionStartAt,
             "subject" to post.subject,
             "focusMinutes" to post.focusMinutes,
             "text" to post.text,

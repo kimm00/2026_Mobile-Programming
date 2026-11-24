@@ -24,12 +24,14 @@ class FirestoreJournalRepository(
         sessionId: Long?,
         subject: String,
         focusMinutes: Int,
-        text: String
+        text: String,
+        sessionStartAt: Long?
     ): String? {
         val uid = authRepository.currentUserId() ?: return null
         val now = System.currentTimeMillis()
         val post = JournalPost(
             sessionId = sessionId,
+            sessionStartAt = sessionStartAt,
             subject = subject,
             focusMinutes = focusMinutes,
             text = text,

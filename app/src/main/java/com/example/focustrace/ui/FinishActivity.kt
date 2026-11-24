@@ -235,7 +235,13 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     } else {
                         val focusMins = (session.focusMs / 60000).toInt()
                         val newId = withContext(Dispatchers.IO) {
-                            journalRepo.createPost(session.id, session.subject, focusMins, reflectionText)
+                            journalRepo.createPost(
+                                sessionId = session.id,
+                                subject = session.subject,
+                                focusMinutes = focusMins,
+                                text = reflectionText,
+                                sessionStartAt = session.startAt
+                            )
                         }
                         if (newId != null) {
                             withContext(Dispatchers.IO) {

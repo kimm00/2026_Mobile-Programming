@@ -103,7 +103,7 @@ class JournalActivity : AppCompatActivity() {
             }
 
             val result = withContext(Dispatchers.IO) {
-                journalRepo.getMyPosts()
+                journalRepo.getMyPosts()?.sortedByDescending { it.sessionStartAt ?: it.createdAt }
             }
 
             if (result == null) {
@@ -172,7 +172,8 @@ class JournalActivity : AppCompatActivity() {
                                     sessionId = selected.id,
                                     subject = selected.subject,
                                     focusMinutes = focusMins,
-                                    text = text
+                                    text = text,
+                                    sessionStartAt = selected.startAt
                                 )
                             }
                             if (postId != null) {
@@ -193,8 +194,9 @@ class JournalActivity : AppCompatActivity() {
     }
 
     private fun showReflectionDetailDialog(post: JournalPost) {
+        val postDate = post.sessionStartAt ?: post.createdAt
         val dateStr = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH)
-            .format(Instant.ofEpochMilli(post.createdAt).atZone(zoneId).toLocalDate())
+            .format(Instant.ofEpochMilli(postDate).atZone(zoneId).toLocalDate())
         val text = post.text
 
         AlertDialog.Builder(this)
@@ -293,7 +295,8 @@ class JournalActivity : AppCompatActivity() {
         ) : RecyclerView.ViewHolder(itemBinding.root) {
 
             fun bind(post: JournalPost) {
-                val date = Instant.ofEpochMilli(post.createdAt).atZone(zoneId).toLocalDate()
+                val postDate = post.sessionStartAt ?: post.createdAt
+                val date = Instant.ofEpochMilli(postDate).atZone(zoneId).toLocalDate()
                 val dateStr = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH).format(date)
 
                 itemBinding.tvJournalDate.text = dateStr
