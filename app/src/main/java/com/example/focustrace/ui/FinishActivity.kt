@@ -37,6 +37,8 @@ import com.example.focustrace.mission.StretchMotionDetector
 import com.example.focustrace.data.db.entity.StretchMissionEntity
 import com.example.focustrace.data.db.entity.AppUsageEntity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import com.example.focustrace.data.repo.BackupState
 import java.util.Locale
 
 class FinishActivity : AppCompatActivity(), SensorEventListener {
@@ -47,6 +49,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         private const val FORCE_SENSOR_UNAVAILABLE_FOR_TEST = false
         private const val KEY_MISSION_FINISHED = "key_mission_finished"
         private const val KEY_CHOSEN_SKIP = "key_chosen_skip"
+        private const val KEY_SHOWN_BACKUP_STATE = "key_shown_backup_state"
     }
 
     private lateinit var binding: ActivityFinishBinding
@@ -56,6 +59,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     private var currentSession: SessionEntity? = null
     private var missionFinishedOrExited = false
     private var hasChosenSkip = false
+    private var shownBackupState: String? = null
     private lateinit var backPressedCallback: OnBackPressedCallback
 
     private var lastVibratedCount = 0
@@ -118,6 +122,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         if (savedInstanceState != null) {
             missionFinishedOrExited = savedInstanceState.getBoolean(KEY_MISSION_FINISHED, false)
             hasChosenSkip = savedInstanceState.getBoolean(KEY_CHOSEN_SKIP, false)
+            shownBackupState = savedInstanceState.getString(KEY_SHOWN_BACKUP_STATE)
         }
 
         backPressedCallback = object : OnBackPressedCallback(true) {
@@ -133,6 +138,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
 
         targetSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
+        if (targetSessionId > 0L) {
+            observeBackup(targetSessionId)
+        }
 
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         val rawSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
@@ -146,6 +154,37 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_MISSION_FINISHED, missionFinishedOrExited)
         outState.putBoolean(KEY_CHOSEN_SKIP, hasChosenSkip)
+        outState.putString(KEY_SHOWN_BACKUP_STATE, shownBackupState)
+    }
+
+    private fun observeBackup(sessionId: Long) {
+        lifecycleScope.launch {
+            repository.observeBackupState(sessionId).collect { state ->
+                if (state == BackupState.NONE || state == BackupState.UPLOADING) {
+                    return@collect
+                }
+                if (state.name == shownBackupState) {
+                    return@collect
+                }
+                shownBackupState = state.name
+                when (state) {
+                    BackupState.SUCCESS -> {
+                        Snackbar.make(binding.root, "Session backed up", Snackbar.LENGTH_SHORT).show()
+                    }
+                    BackupState.FAILED -> {
+                        Snackbar.make(binding.root, "Backup failed", Snackbar.LENGTH_LONG)
+                            .setAction("Retry") {
+                                shownBackupState = null
+                                lifecycleScope.launch {
+                                    repository.retryBackup(sessionId)
+                                }
+                            }
+                            .show()
+                    }
+                    else -> {}
+                }
+            }
+        }
     }
 
     private fun setupListeners() {
