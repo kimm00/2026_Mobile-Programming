@@ -246,6 +246,10 @@ class RoomSessionRepository(
         return dao.observeRunningSession()
     }
 
+    override fun observeEarphoneConnected(sessionId: Long): Flow<Boolean> {
+        return dao.observeOpenDeviceState(sessionId, "EARPHONE")
+    }
+
     override fun observeSession(
         sessionId: Long,
     ): Flow<SessionDetail?> {

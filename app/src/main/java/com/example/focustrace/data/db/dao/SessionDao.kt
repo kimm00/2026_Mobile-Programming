@@ -220,6 +220,9 @@ abstract class SessionDao {
     @Query("SELECT * FROM device_states WHERE sessionId = :sessionId ORDER BY startAt ASC")
     abstract suspend fun getDeviceStates(sessionId: Long): List<DeviceStateEntity>
 
+    @Query("SELECT COUNT(*) > 0 FROM device_states WHERE sessionId = :sessionId AND type = :type AND endAt IS NULL")
+    abstract fun observeOpenDeviceState(sessionId: Long, type: String): Flow<Boolean>
+
     @Query("SELECT COUNT(*) FROM sessions")
     abstract suspend fun countSessions(): Int
 

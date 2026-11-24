@@ -44,6 +44,9 @@ interface SessionRepository {
     /** Called by SessionActivity and App Widget to observe the currently active RUNNING session. */
     fun observeRunningSession(): Flow<SessionEntity?>
 
+    /** SessionActivity calls it. */
+    fun observeEarphoneConnected(sessionId: Long): Flow<Boolean>
+
     /** Called by FinishActivity and ReportActivity to observe a session with its detailed phone events and app usages. */
     fun observeSession(sessionId: Long): Flow<SessionDetail?>
 
