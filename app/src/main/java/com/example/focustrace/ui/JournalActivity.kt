@@ -236,6 +236,11 @@ class JournalActivity : AppCompatActivity() {
                         journalRepo.deletePost(post.id)
                     }
                     if (ok) {
+                        if (post.sessionId != null) {
+                            withContext(Dispatchers.IO) {
+                                repository.saveJournalPostId(post.sessionId, null)
+                            }
+                        }
                         Toast.makeText(this@JournalActivity, "Reflection deleted", Toast.LENGTH_SHORT).show()
                     } else {
                         Toast.makeText(this@JournalActivity, "Couldn't delete. Try again.", Toast.LENGTH_SHORT).show()
