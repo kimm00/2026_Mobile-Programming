@@ -15,11 +15,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.focustrace.MainActivity
-import com.example.focustrace.data.db.entity.SessionEntity
+import com.example.focustrace.data.model.JournalPost
+import com.example.focustrace.data.repo.JournalRepository
 import com.example.focustrace.data.repo.SessionRepository
 import com.example.focustrace.databinding.ActivityJournalBinding
 import com.example.focustrace.databinding.DialogWriteReflectionBinding
 import com.example.focustrace.databinding.ItemJournalCardBinding
+import com.example.focustrace.journalRepository
 import com.example.focustrace.sessionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,10 +34,11 @@ import java.util.Locale
 class JournalActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityJournalBinding
+    private val journalRepo: JournalRepository by lazy { journalRepository }
     private val repository: SessionRepository by lazy { sessionRepository }
     private val zoneId = ZoneId.systemDefault()
 
-    private var reflectionSessions = listOf<SessionEntity>()
+    private var posts = listOf<JournalPost>()
     private lateinit var journalAdapter: JournalAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +65,7 @@ class JournalActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         journalAdapter = JournalAdapter(
-            onItemClick = { session -> showReflectionDetailDialog(session) }
+            onItemClick = { post -> showReflectionDetailDialog(post) }
         )
         binding.rvReflections.apply {
             layoutManager = LinearLayoutManager(this@JournalActivity)
@@ -92,20 +95,31 @@ class JournalActivity : AppCompatActivity() {
 
     private fun loadReflections() {
         lifecycleScope.launch {
-            val sessions = withContext(Dispatchers.IO) {
-                repository.getSessionsByPeriod(0L, Long.MAX_VALUE).filter {
-                    !it.reflection.isNullOrBlank() || !it.stopMemo.isNullOrBlank()
-                }.sortedByDescending { it.startAt }
-            }
-
-            reflectionSessions = sessions
-            if (sessions.isEmpty()) {
+            if (!journalRepo.isSignedIn()) {
                 binding.layoutEmptyState.visibility = View.VISIBLE
                 binding.rvReflections.visibility = View.GONE
+                Toast.makeText(this@JournalActivity, "Sign in to use your Journal", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            val result = withContext(Dispatchers.IO) {
+                journalRepo.getMyPosts()
+            }
+
+            if (result == null) {
+                binding.layoutEmptyState.visibility = View.VISIBLE
+                binding.rvReflections.visibility = View.GONE
+                Toast.makeText(this@JournalActivity, "Couldn't load your Journal", Toast.LENGTH_SHORT).show()
             } else {
-                binding.layoutEmptyState.visibility = View.GONE
-                binding.rvReflections.visibility = View.VISIBLE
-                journalAdapter.submitList(sessions)
+                posts = result
+                if (result.isEmpty()) {
+                    binding.layoutEmptyState.visibility = View.VISIBLE
+                    binding.rvReflections.visibility = View.GONE
+                } else {
+                    binding.layoutEmptyState.visibility = View.GONE
+                    binding.rvReflections.visibility = View.VISIBLE
+                    journalAdapter.submitList(result)
+                }
             }
         }
     }
@@ -143,32 +157,36 @@ class JournalActivity : AppCompatActivity() {
         }
     }
 
-    private fun showReflectionDetailDialog(session: SessionEntity) {
+    private fun showReflectionDetailDialog(post: JournalPost) {
         val dateStr = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH)
-            .format(Instant.ofEpochMilli(session.startAt).atZone(zoneId).toLocalDate())
-        val text = session.reflection ?: session.stopMemo.orEmpty()
+            .format(Instant.ofEpochMilli(post.createdAt).atZone(zoneId).toLocalDate())
+        val text = post.text
 
         AlertDialog.Builder(this)
-            .setTitle(session.subject)
+            .setTitle(post.subject)
             .setMessage("$dateStr\n\nReflection:\n$text")
             .setPositiveButton("OK", null)
             .setNeutralButton("Delete") { _, _ ->
-                showDeleteConfirmDialog(session)
+                showDeleteConfirmDialog(post)
             }
             .show()
     }
 
-    private fun showDeleteConfirmDialog(session: SessionEntity) {
+    private fun showDeleteConfirmDialog(post: JournalPost) {
         AlertDialog.Builder(this)
             .setTitle("Delete this reflection?")
-            .setMessage("It will be removed from your Journal. The session record stays.")
+            .setMessage("It will be removed from your Journal.")
             .setPositiveButton("Delete") { _, _ ->
                 lifecycleScope.launch {
-                    withContext(Dispatchers.IO) {
-                        repository.updateSessionReflection(session.id, null)
+                    val ok = withContext(Dispatchers.IO) {
+                        journalRepo.deletePost(post.id)
+                    }
+                    if (ok) {
+                        Toast.makeText(this@JournalActivity, "Reflection deleted", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this@JournalActivity, "Couldn't delete. Try again.", Toast.LENGTH_SHORT).show()
                     }
                     loadReflections()
-                    Toast.makeText(this@JournalActivity, "Reflection deleted", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -176,12 +194,12 @@ class JournalActivity : AppCompatActivity() {
     }
 
     private inner class JournalAdapter(
-        private val onItemClick: (SessionEntity) -> Unit
+        private val onItemClick: (JournalPost) -> Unit
     ) : RecyclerView.Adapter<JournalAdapter.ViewHolder>() {
 
-        private var items = listOf<SessionEntity>()
+        private var items = listOf<JournalPost>()
 
-        fun submitList(newItems: List<SessionEntity>) {
+        fun submitList(newItems: List<JournalPost>) {
             items = newItems
             notifyDataSetChanged()
         }
@@ -203,18 +221,17 @@ class JournalActivity : AppCompatActivity() {
             private val itemBinding: ItemJournalCardBinding
         ) : RecyclerView.ViewHolder(itemBinding.root) {
 
-            fun bind(session: SessionEntity) {
-                val date = Instant.ofEpochMilli(session.startAt).atZone(zoneId).toLocalDate()
+            fun bind(post: JournalPost) {
+                val date = Instant.ofEpochMilli(post.createdAt).atZone(zoneId).toLocalDate()
                 val dateStr = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH).format(date)
-                val focusMins = session.focusMs / 60000
 
                 itemBinding.tvJournalDate.text = dateStr
-                itemBinding.tvJournalFocusTag.text = "⏱ $focusMins min focus"
-                itemBinding.tvJournalSubject.text = session.subject
-                itemBinding.tvJournalBody.text = session.reflection ?: session.stopMemo.orEmpty()
+                itemBinding.tvJournalFocusTag.text = "⏱ ${post.focusMinutes} min focus"
+                itemBinding.tvJournalSubject.text = post.subject
+                itemBinding.tvJournalBody.text = post.text
 
                 itemBinding.root.setOnClickListener {
-                    onItemClick(session)
+                    onItemClick(post)
                 }
             }
         }
