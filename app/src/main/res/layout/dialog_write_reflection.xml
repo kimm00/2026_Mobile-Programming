@@ -24,6 +24,34 @@
         android:textColor="@color/focus_text_secondary"
         android:textSize="13sp" />
 
+    <RelativeLayout
+        android:id="@+id/layout_session_picker"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_spinner_subject"
+        android:paddingHorizontal="12dp"
+        android:visibility="gone">
+
+        <Spinner
+            android:id="@+id/spinner_session"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_toStartOf="@id/iv_session_spinner_arrow"
+            android:background="@android:color/transparent"
+            android:spinnerMode="dropdown" />
+
+        <ImageView
+            android:id="@+id/iv_session_spinner_arrow"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:contentDescription="Dropdown"
+            android:src="@drawable/ic_chevron_down"
+            app:tint="@color/focus_text_dark" />
+    </RelativeLayout>
+
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
