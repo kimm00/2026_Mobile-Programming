@@ -32,6 +32,9 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
+import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
 
 class LoginActivity : AppCompatActivity() {
 
@@ -40,29 +43,61 @@ class LoginActivity : AppCompatActivity() {
     private var isSignUpMode: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashStartTime = SystemClock.elapsedRealtime()
+        val splashDuration = 2000L
+
+        setTheme(R.style.Theme_FocusTrace)
         super.onCreate(savedInstanceState)
+
+        // Keep the system splash screen visible
+        splashScreen.setOnExitAnimationListener { splashView ->
+            val elapsed = SystemClock.elapsedRealtime() - splashStartTime
+            val remaining = (splashDuration - elapsed).coerceAtLeast(0L)
+
+            splashView.postDelayed({
+                splashView.remove()
+            }, remaining)
+        }
+
         if (authRepository.isSignedIn()) {
-            goToNextScreen()
+            val elapsed = SystemClock.elapsedRealtime() - splashStartTime
+            val remaining = (splashDuration - elapsed).coerceAtLeast(0L)
+
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (!isFinishing && !isDestroyed) {
+                    goToNextScreen()
+                }
+            }, remaining)
+
             return
         }
+
         enableEdgeToEdge()
 
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (isTaskRoot()) {
-                    moveTaskToBack(true)
-                } else {
-                    finish()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (isTaskRoot()) {
+                        moveTaskToBack(true)
+                    } else {
+                        finish()
+                    }
                 }
             }
-        })
+        )
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.loginRoot) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
             insets
         }
 
