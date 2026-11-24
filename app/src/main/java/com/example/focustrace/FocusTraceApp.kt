@@ -10,8 +10,17 @@ import com.example.focustrace.data.repo.ReportRepository
 import com.example.focustrace.data.repo.RoomReportRepository
 import com.example.focustrace.data.repo.RoomSessionRepository
 import com.example.focustrace.data.repo.SessionRepository
+import com.example.focustrace.widget.FocusWidgetProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class FocusTraceApp : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val database: AppDatabase by lazy {
         AppDatabase.get(this)
@@ -27,6 +36,18 @@ class FocusTraceApp : Application() {
 
     val authRepository: AuthRepository by lazy {
         FirebaseAuthRepository()
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        appScope.launch {
+            sessionRepository.observeRunningSession()
+                .map { it?.id }
+                .distinctUntilChanged()
+                .collect {
+                    FocusWidgetProvider.requestUpdate(this@FocusTraceApp)
+                }
+        }
     }
 }
 
