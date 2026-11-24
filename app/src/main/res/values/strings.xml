@@ -43,4 +43,15 @@
     <string name="earphone_connected_status">Earphones connected</string>
     <string name="stone_content_description_focusing">Focusing stone</string>
     <string name="stone_content_description_headphones">Focusing stone with earphones connected</string>
+
+    <!-- F-08 Completion Photo -->
+    <string name="photo_card_title">Completion Photo</string>
+    <string name="photo_card_desc">Add a photo of your study space to complete your session record.</string>
+    <string name="photo_card_status_empty">Tap to add completion photo.</string>
+    <string name="photo_card_status_saved">Completion photo saved.</string>
+    <string name="photo_source_dialog_title">Choose Photo Source</string>
+    <string name="photo_source_take_photo">Take photo</string>
+    <string name="photo_source_gallery">Choose from gallery</string>
+    <string name="share_photo_button">Share Photo</string>
+    <string name="share_photo_text">I focused for %d min on %s with FocusTrace</string>
 </resources>

@@ -1,16 +1,26 @@
 package com.example.focustrace.ui
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.media.ExifInterface
 import androidx.lifecycle.lifecycleScope
+import java.io.File
 import com.example.focustrace.MainActivity
+import com.example.focustrace.R
 import com.example.focustrace.data.db.entity.SessionEntity
 import com.example.focustrace.data.repo.JournalRepository
 import com.example.focustrace.data.repo.SessionRepository
@@ -105,8 +115,162 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
-            binding.tvPhotoStatusNote.text = "Photo Attached (CameraX UI Flow Preview)"
-            Toast.makeText(this, "Photo attached to session record (Preview UI)", Toast.LENGTH_SHORT).show()
+            val photoUriStr = result.data?.getStringExtra("photo_uri")
+            if (photoUriStr != null) {
+                val uri = Uri.parse(photoUriStr)
+                saveAndDisplayPhoto(uri)
+            }
+        }
+    }
+
+    private val galleryLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch {
+                val copiedUri = copyGalleryUriToAppStorage(uri, targetSessionId)
+                if (copiedUri != null) {
+                    saveAndDisplayPhoto(copiedUri)
+                } else {
+                    Toast.makeText(this@FinishActivity, "Failed to copy photo", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun showPhotoSourceSheet() {
+        val sessionId = targetSessionId
+        if (sessionId <= 0L) {
+            Toast.makeText(this, "Session ID not available", Toast.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.photo_source_dialog_title)
+            .setItems(arrayOf(getString(R.string.photo_source_take_photo), getString(R.string.photo_source_gallery))) { _, which ->
+                when (which) {
+                    0 -> {
+                        val intent = Intent(this, CameraActivity::class.java).apply {
+                            putExtra(CameraActivity.EXTRA_SESSION_ID, sessionId)
+                        }
+                        cameraFlowLauncher.launch(intent)
+                    }
+                    1 -> {
+                        galleryLauncher.launch(
+                            androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                }
+            }
+            .show()
+    }
+
+    private suspend fun copyGalleryUriToAppStorage(sourceUri: Uri, sessionId: Long): Uri? = withContext(Dispatchers.IO) {
+        try {
+            val photoDir = File(filesDir, "photos")
+            if (!photoDir.exists()) photoDir.mkdirs()
+            val photoFile = File(photoDir, "session_$sessionId.jpg")
+            contentResolver.openInputStream(sourceUri)?.use { input ->
+                photoFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            Uri.fromFile(photoFile)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun saveAndDisplayPhoto(uri: Uri) {
+        val sessionId = targetSessionId
+        if (sessionId <= 0L) return
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                repository.savePhoto(sessionId, uri.toString())
+            }
+            displayPhoto(uri)
+        }
+    }
+
+    private fun displayPhoto(uri: Uri) {
+        lifecycleScope.launch {
+            val cardWidth = binding.ivCompletionPhoto.width.takeIf { it > 0 } ?: 1080
+            val cardHeight = binding.ivCompletionPhoto.height.takeIf { it > 0 } ?: 720
+
+            val bitmap = loadRotatedAndResizedBitmap(uri, cardWidth, cardHeight)
+            if (bitmap != null) {
+                binding.ivCompletionPhoto.setImageBitmap(bitmap)
+                binding.ivCompletionPhoto.visibility = View.VISIBLE
+                binding.tvPhotoStatusNote.text = getString(R.string.photo_card_status_saved)
+                binding.btnSharePhoto.visibility = View.VISIBLE
+            } else {
+                Toast.makeText(this@FinishActivity, "Failed to load photo", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private suspend fun loadRotatedAndResizedBitmap(uri: Uri, targetWidth: Int, targetHeight: Int): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            val rotationDegrees = getExifRotation(uri)
+
+            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val source = ImageDecoder.createSource(contentResolver, uri)
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    val sampleSize = calculateSampleSize(info.size.width, info.size.height, targetWidth, targetHeight)
+                    decoder.setTargetSampleSize(sampleSize)
+                }
+            } else {
+                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, options)
+                }
+                val sampleSize = calculateSampleSize(options.outWidth, options.outHeight, targetWidth, targetHeight)
+                val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, decodeOptions)
+                }
+            } ?: return@withContext null
+
+            if (rotationDegrees != 0f) {
+                val matrix = Matrix().apply { postRotate(rotationDegrees) }
+                Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true).also {
+                    if (it != bitmap) bitmap.recycle()
+                }
+            } else {
+                bitmap
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun calculateSampleSize(width: Int, height: Int, reqWidth: Int, reqHeight: Int): Int {
+        var inSampleSize = 1
+        if (height > reqHeight || width > reqWidth) {
+            val halfHeight = height / 2
+            val halfWidth = width / 2
+            while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize
+    }
+
+    private fun getExifRotation(uri: Uri): Float {
+        try {
+            val inputStream = contentResolver.openInputStream(uri) ?: return 0f
+            val exifInterface = ExifInterface(inputStream)
+            val orientation = exifInterface.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+            return when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } catch (e: Exception) {
+            return 0f
         }
     }
 
@@ -270,6 +434,29 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             showPhotoSourceSheet()
         }
 
+        binding.btnSharePhoto.setOnClickListener {
+            val photoUriStr = currentSession?.photoUri ?: return@setOnClickListener
+            val uri = Uri.parse(photoUriStr)
+            val file = File(uri.path ?: return@setOnClickListener)
+            if (!file.exists()) {
+                Toast.makeText(this, "Photo file not found", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val contentUri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+
+            val subject = currentSession?.subject ?: "Study"
+            val focusMins = (currentSession?.focusMs ?: 0L) / 60_000L
+            val shareText = getString(R.string.share_photo_text, focusMins, subject)
+
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/jpeg"
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                putExtra(Intent.EXTRA_TEXT, shareText)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share Completion Photo"))
+        }
+
         binding.btnDone.setOnClickListener {
             if (isNavigationAllowed()) {
                 val intent = Intent(this, MainActivity::class.java).apply {
@@ -378,6 +565,10 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             binding.etReflection.setText(session.reflection)
         } else if (!session.stopMemo.isNullOrBlank()) {
             binding.etReflection.setText(session.stopMemo)
+        }
+
+        if (!session.photoUri.isNullOrEmpty()) {
+            displayPhoto(Uri.parse(session.photoUri))
         }
 
         // Timeline Summary
@@ -845,29 +1036,6 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         }
 
         container.addView(row)
-    }
-
-    private fun showPhotoSourceSheet() {
-        val sheetDialog = BottomSheetDialog(this)
-        val sheetBinding = BottomSheetPhotoSourceBinding.inflate(layoutInflater)
-        sheetDialog.setContentView(sheetBinding.root)
-
-        sheetBinding.btnOptionCamera.setOnClickListener {
-            sheetDialog.dismiss()
-            cameraFlowLauncher.launch(Intent(this, CameraActivity::class.java))
-        }
-
-        sheetBinding.btnOptionGallery.setOnClickListener {
-            sheetDialog.dismiss()
-            binding.tvPhotoStatusNote.text = "Photo Attached (Gallery Preview)"
-            Toast.makeText(this, "Gallery photo selected (Preview UI)", Toast.LENGTH_SHORT).show()
-        }
-
-        sheetBinding.btnCancelPhoto.setOnClickListener {
-            sheetDialog.dismiss()
-        }
-
-        sheetDialog.show()
     }
 
     override fun onResume() {
