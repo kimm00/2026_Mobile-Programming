@@ -1,16 +1,43 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.FocusTrace" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <style name="Base.Theme.FocusTrace"
+        parent="Theme.Material3.DayNight.NoActionBar">
     </style>
 
-    <style name="Theme.FocusTrace" parent="Base.Theme.FocusTrace" />
+    <style name="Theme.FocusTrace"
+        parent="Base.Theme.FocusTrace" />
 
-    <style name="Theme.FocusTrace.Splash" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/focus_bg_light</item>
-        <item name="android:statusBarColor">@color/focus_bg_light</item>
-        <item name="android:navigationBarColor">@color/focus_bg_light</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <!-- System Splash Screen -->
+    <style name="Theme.FocusTrace.Splash"
+        parent="Theme.FocusTrace">
+
+        <item name="android:windowSplashScreenBackground">
+            @color/focus_bg_light
+        </item>
+
+        <item name="android:windowSplashScreenAnimatedIcon">
+            @drawable/img_splash_logo
+        </item>
+
+        <item name="android:windowSplashScreenBrandingImage">
+            @drawable/img_splash_branding
+        </item>
+
+        <item name="android:windowBackground">
+            @color/focus_bg_light
+        </item>
+
+        <item name="android:statusBarColor">
+            @color/focus_bg_light
+        </item>
+
+        <item name="android:navigationBarColor">
+            @color/focus_bg_light
+        </item>
+
+        <item name="android:windowLightStatusBar">
+            true
+        </item>
+
     </style>
 </resources>
