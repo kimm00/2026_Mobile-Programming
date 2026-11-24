@@ -21,6 +21,13 @@ enum class StopReason {
     OTHER,
 }
 
+enum class BackupState {
+    NONE,
+    UPLOADING,
+    SUCCESS,
+    FAILED,
+}
+
 interface SessionRepository {
 
     /** Called by PrepareActivity to insert a new session and start tracking. */
@@ -85,4 +92,10 @@ interface SessionRepository {
 
     /** Called by FinishActivity or Report to retrieve stretch mission result. */
     suspend fun getStretchMission(sessionId: Long): StretchMissionEntity?
+
+    /** Called by FinishActivity to observe the session backup state. */
+    fun observeBackupState(sessionId: Long): Flow<BackupState>
+
+    /** Called by FinishActivity to retry uploading a failed backup. */
+    suspend fun retryBackup(sessionId: Long)
 }

@@ -12,7 +12,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class RoomSessionRepository(
     private val dao: SessionDao,
@@ -20,6 +25,16 @@ class RoomSessionRepository(
     private val authRepository: AuthRepository? = null,
     private val backupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : SessionRepository {
+
+    private val backupStates = MutableStateFlow<Map<Long, BackupState>>(emptyMap())
+
+    private suspend fun uploadWithState(uid: String, session: SessionEntity) {
+        val remote = backupRemote ?: return
+        backupStates.update { it + (session.id to BackupState.UPLOADING) }
+        val ok = withTimeoutOrNull(10_000L) { remote.uploadSession(uid, session) } ?: false
+        val state = if (ok) BackupState.SUCCESS else BackupState.FAILED
+        backupStates.update { it + (session.id to state) }
+    }
 
     override suspend fun startSession(
         subject: String,
@@ -140,7 +155,7 @@ class RoomSessionRepository(
         val uid = authRepository?.currentUserId() ?: return
         val finished = dao.getSessionById(sessionId) ?: return
         if (finished.isSample) return
-        backupScope.launch { remote.uploadSession(uid, finished) }
+        backupScope.launch { uploadWithState(uid, finished) }
     }
 
     private fun calculateDeviceStateMs(
@@ -315,5 +330,18 @@ class RoomSessionRepository(
 
     override suspend fun getStretchMission(sessionId: Long): StretchMissionEntity? {
         return dao.getStretchMission(sessionId)
+    }
+
+    override fun observeBackupState(sessionId: Long): Flow<BackupState> {
+        return backupStates.map { it[sessionId] ?: BackupState.NONE }.distinctUntilChanged()
+    }
+
+    override suspend fun retryBackup(sessionId: Long) {
+        val remote = backupRemote ?: return
+        val uid = authRepository?.currentUserId() ?: return
+        val session = dao.getSessionById(sessionId) ?: return
+        if (session.isSample) return
+        if (session.status == SessionStatus.RUNNING.name) return
+        backupScope.launch { uploadWithState(uid, session) }
     }
 }
