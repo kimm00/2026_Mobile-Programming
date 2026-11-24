@@ -17,11 +17,59 @@
         android:textSize="16sp"
         android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/btn_widget_start"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/layout_widget_idle"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Start session" />
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_widget_today_checks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Today: 0 checks" />
+
+        <Button
+            android:id="@+id/btn_widget_start"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Start session" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_widget_running"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_widget_subject"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Subject"
+            android:textStyle="bold" />
+
+        <Chronometer
+            android:id="@+id/chrono_widget_remaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="24sp" />
+
+        <Button
+            android:id="@+id/btn_widget_open"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Open session" />
+
+    </LinearLayout>
 
 </LinearLayout>
