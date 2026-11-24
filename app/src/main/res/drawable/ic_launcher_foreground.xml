@@ -2,37 +2,35 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="855.646"
-    android:viewportHeight="684.517">
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
     <group
-        android:scaleX="0.075"
-        android:scaleY="0.075"
-        android:translateX="21.92"
-        android:translateY="28.33">
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="212.5"
+        android:translateY="272.4">
         <!-- Stone Body -->
         <path
-            android:fillColor="#D9DDD2"
+            android:fillColor="#DADDD3"
             android:pathData="M90.9126,473.279C64.1736,259.368 213.912,101.608 427.823,101.608C641.735,101.608 791.473,262.042 764.734,473.279C748.691,572.214 593.605,593.605 427.823,593.605C262.042,593.605 106.956,569.54 90.9126,473.279Z" />
         <!-- Top Highlight -->
         <path
-            android:fillColor="#C2E3A4"
+            android:fillColor="#C8E2AA"
             android:pathData="M243.324,157.76C350.28,85.5646 510.714,85.5646 612.322,157.76C483.975,128.347 347.606,128.347 243.324,157.76Z" />
         <!-- Sleeping Eyes -->
         <path
-            android:strokeColor="#45593A"
-            android:strokeWidth="18.7173"
+            android:strokeColor="#49583D"
+            android:strokeWidth="24"
             android:strokeLineCap="round"
             android:fillColor="@android:color/transparent"
             android:pathData="M288.781,368.998C320.867,397.519 352.954,397.519 385.041,368.998M475.953,368.998C508.04,397.519 540.127,397.519 572.214,368.998" />
         <!-- Left Blush -->
         <path
-            android:fillColor="#F6AE8E"
-            android:fillAlpha="0.65"
+            android:fillColor="#E5C0A9"
             android:pathData="M262.042,473.279C285.67,473.279 304.824,463.702 304.824,451.888C304.824,440.074 285.67,430.497 262.042,430.497C238.414,430.497 219.259,440.074 219.259,451.888C219.259,463.702 238.414,473.279 262.042,473.279Z" />
         <!-- Right Blush -->
         <path
-            android:fillColor="#F6AE8E"
-            android:fillAlpha="0.65"
+            android:fillColor="#E5C0A9"
             android:pathData="M593.605,473.279C617.233,473.279 636.387,463.702 636.387,451.888C636.387,440.074 617.233,430.497 593.605,430.497C569.977,430.497 550.822,440.074 550.822,451.888C550.822,463.702 569.977,473.279 593.605,473.279Z" />
     </group>
 </vector>
