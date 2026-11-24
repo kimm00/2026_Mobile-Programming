@@ -125,13 +125,23 @@ class JournalActivity : AppCompatActivity() {
     }
 
     private fun showWriteReflectionDialog() {
+        if (!journalRepo.isSignedIn()) {
+            Toast.makeText(this@JournalActivity, "Sign in to use your Journal", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         lifecycleScope.launch {
             val lastSession = withContext(Dispatchers.IO) {
-                repository.getSessionsByPeriod(0L, Long.MAX_VALUE).firstOrNull()
+                repository.getSessionsByPeriod(0L, Long.MAX_VALUE).maxByOrNull { it.startAt }
             }
 
             if (lastSession == null) {
                 Toast.makeText(this@JournalActivity, "No completed session found to attach reflection", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            if (lastSession.journalPostId != null) {
+                Toast.makeText(this@JournalActivity, "This session is already in your Journal. Tap the post to edit it.", Toast.LENGTH_SHORT).show()
                 return@launch
             }
 
@@ -144,11 +154,24 @@ class JournalActivity : AppCompatActivity() {
                     val text = dialogBinding.etReflection.text?.toString()?.trim().orEmpty()
                     if (text.isNotBlank()) {
                         lifecycleScope.launch {
-                            withContext(Dispatchers.IO) {
-                                repository.updateSessionReflection(lastSession.id, text)
+                            val focusMins = (lastSession.focusMs / 60000).toInt()
+                            val postId = withContext(Dispatchers.IO) {
+                                journalRepo.createPost(
+                                    sessionId = lastSession.id,
+                                    subject = lastSession.subject,
+                                    focusMinutes = focusMins,
+                                    text = text
+                                )
+                            }
+                            if (postId != null) {
+                                withContext(Dispatchers.IO) {
+                                    repository.saveJournalPostId(lastSession.id, postId)
+                                }
+                                Toast.makeText(this@JournalActivity, "Reflection saved", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(this@JournalActivity, "Couldn't save. Try again.", Toast.LENGTH_SHORT).show()
                             }
                             loadReflections()
-                            Toast.makeText(this@JournalActivity, "Reflection saved", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -166,9 +189,40 @@ class JournalActivity : AppCompatActivity() {
             .setTitle(post.subject)
             .setMessage("$dateStr\n\nReflection:\n$text")
             .setPositiveButton("OK", null)
+            .setNegativeButton("Edit") { _, _ ->
+                showEditReflectionDialog(post)
+            }
             .setNeutralButton("Delete") { _, _ ->
                 showDeleteConfirmDialog(post)
             }
+            .show()
+    }
+
+    private fun showEditReflectionDialog(post: JournalPost) {
+        val dialogBinding = DialogWriteReflectionBinding.inflate(layoutInflater)
+        dialogBinding.tvDialogTitle.text = "Edit reflection"
+        dialogBinding.tvDialogSubtitle.text = "Session: ${post.subject}"
+        dialogBinding.etReflection.setText(post.text)
+
+        AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .setPositiveButton("Save") { _, _ ->
+                val text = dialogBinding.etReflection.text?.toString()?.trim().orEmpty()
+                if (text.isNotBlank()) {
+                    lifecycleScope.launch {
+                        val ok = withContext(Dispatchers.IO) {
+                            journalRepo.updatePost(post.id, text)
+                        }
+                        if (ok) {
+                            Toast.makeText(this@JournalActivity, "Reflection updated", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this@JournalActivity, "Couldn't update. Try again.", Toast.LENGTH_SHORT).show()
+                        }
+                        loadReflections()
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
