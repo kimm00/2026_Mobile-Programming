@@ -12,9 +12,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.focustrace.MainActivity
 import com.example.focustrace.data.db.entity.SessionEntity
+import com.example.focustrace.data.repo.JournalRepository
 import com.example.focustrace.data.repo.SessionRepository
 import com.example.focustrace.databinding.ActivityFinishBinding
 import com.example.focustrace.databinding.BottomSheetPhotoSourceBinding
+import com.example.focustrace.journalRepository
 import com.example.focustrace.sessionRepository
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +56,8 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var binding: ActivityFinishBinding
     private val repository: SessionRepository by lazy { sessionRepository }
+    private val journalRepo: JournalRepository by lazy { journalRepository }
+    private var savedPostId: String? = null
 
     private var targetSessionId: Long = -1L
     private var currentSession: SessionEntity? = null
@@ -204,7 +208,58 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     withContext(Dispatchers.IO) {
                         repository.updateSessionReflection(sid, reflectionText)
                     }
-                    Toast.makeText(this@FinishActivity, "Reflection saved to Journal", Toast.LENGTH_SHORT).show()
+
+                    if (!journalRepo.isSignedIn()) {
+                        Toast.makeText(this@FinishActivity, "Saved on this phone. Sign in to add it to your Journal.", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+
+                    val session = currentSession
+                    if (session == null) {
+                        Toast.makeText(this@FinishActivity, "Reflection saved", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+
+                    val existingId = savedPostId ?: session.journalPostId
+                    val success: Boolean
+                    if (existingId != null) {
+                        val ok = withContext(Dispatchers.IO) {
+                            journalRepo.updatePost(existingId, reflectionText)
+                        }
+                        if (ok) {
+                            Toast.makeText(this@FinishActivity, "Journal post updated", Toast.LENGTH_SHORT).show()
+                            success = true
+                        } else {
+                            success = false
+                        }
+                    } else {
+                        val focusMins = (session.focusMs / 60000).toInt()
+                        val newId = withContext(Dispatchers.IO) {
+                            journalRepo.createPost(
+                                sessionId = session.id,
+                                subject = session.subject,
+                                focusMinutes = focusMins,
+                                text = reflectionText,
+                                sessionStartAt = session.startAt
+                            )
+                        }
+                        if (newId != null) {
+                            withContext(Dispatchers.IO) {
+                                repository.saveJournalPostId(session.id, newId)
+                            }
+                            savedPostId = newId
+                            Toast.makeText(this@FinishActivity, "Saved to Journal", Toast.LENGTH_SHORT).show()
+                            success = true
+                        } else {
+                            success = false
+                        }
+                    }
+
+                    if (!success) {
+                        Toast.makeText(this@FinishActivity, "Saved on this phone, but couldn't add it to your Journal. Try again.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        binding.btnSaveReflection.text = "Saved to Journal"
+                    }
                 }
             } else if (reflectionText.isBlank()) {
                 Toast.makeText(this, "Reflection text cannot be blank", Toast.LENGTH_SHORT).show()

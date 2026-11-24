@@ -3,9 +3,12 @@ package com.example.focustrace
 import android.app.Application
 import android.content.Context
 import com.example.focustrace.data.db.AppDatabase
+import com.example.focustrace.data.remote.JournalPostRemote
 import com.example.focustrace.data.remote.SessionBackupRemote
 import com.example.focustrace.data.repo.AuthRepository
 import com.example.focustrace.data.repo.FirebaseAuthRepository
+import com.example.focustrace.data.repo.FirestoreJournalRepository
+import com.example.focustrace.data.repo.JournalRepository
 import com.example.focustrace.data.repo.ReportRepository
 import com.example.focustrace.data.repo.RoomReportRepository
 import com.example.focustrace.data.repo.RoomSessionRepository
@@ -38,6 +41,10 @@ class FocusTraceApp : Application() {
         FirebaseAuthRepository()
     }
 
+    val journalRepository: JournalRepository by lazy {
+        FirestoreJournalRepository(JournalPostRemote(), authRepository)
+    }
+
     override fun onCreate() {
         super.onCreate()
         appScope.launch {
@@ -59,3 +66,6 @@ val Context.reportRepository: ReportRepository
 
 val Context.authRepository: AuthRepository
     get() = (applicationContext as FocusTraceApp).authRepository
+
+val Context.journalRepository: JournalRepository
+    get() = (applicationContext as FocusTraceApp).journalRepository
