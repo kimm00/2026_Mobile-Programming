@@ -148,21 +148,6 @@
                     android:textColor="@color/focus_text_dark"
                     android:textSize="14sp" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="10dp"
-                    android:background="@color/focus_divider" />
-
-                <!-- Headphone Status Badge (F-17) -->
-                <TextView
-                    android:id="@+id/tv_headphone_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="🎧 Headphones · Connected"
-                    android:textColor="@color/focus_text_secondary"
-                    android:textSize="13sp" />
-
             </LinearLayout>
 
             <!-- Session Controls -->
