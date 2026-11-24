@@ -131,41 +131,53 @@ class JournalActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
-            val lastSession = withContext(Dispatchers.IO) {
-                repository.getSessionsByPeriod(0L, Long.MAX_VALUE).maxByOrNull { it.startAt }
+            val sevenDaysAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+            val candidates = withContext(Dispatchers.IO) {
+                repository.getSessionsByPeriod(sevenDaysAgo, Long.MAX_VALUE)
+                    .filter { it.journalPostId == null }
+                    .sortedByDescending { it.startAt }
             }
 
-            if (lastSession == null) {
-                Toast.makeText(this@JournalActivity, "No completed session found to attach reflection", Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-
-            if (lastSession.journalPostId != null) {
-                Toast.makeText(this@JournalActivity, "This session is already in your Journal. Tap the post to edit it.", Toast.LENGTH_SHORT).show()
+            if (candidates.isEmpty()) {
+                Toast.makeText(this@JournalActivity, "No sessions from the last 7 days to write about", Toast.LENGTH_SHORT).show()
                 return@launch
             }
 
             val dialogBinding = DialogWriteReflectionBinding.inflate(layoutInflater)
-            dialogBinding.tvDialogSubtitle.text = "Session: ${lastSession.subject}"
+            dialogBinding.tvDialogSubtitle.text = "Choose a session"
+            dialogBinding.layoutSessionPicker.visibility = View.VISIBLE
+
+            val formatter = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.ENGLISH)
+            val labels = candidates.map { session ->
+                val timeStr = formatter.format(Instant.ofEpochMilli(session.startAt).atZone(zoneId))
+                "${session.subject} · $timeStr"
+            }
+
+            dialogBinding.spinnerSession.adapter = android.widget.ArrayAdapter(
+                this@JournalActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                labels
+            )
 
             AlertDialog.Builder(this@JournalActivity)
                 .setView(dialogBinding.root)
                 .setPositiveButton("Save") { _, _ ->
                     val text = dialogBinding.etReflection.text?.toString()?.trim().orEmpty()
                     if (text.isNotBlank()) {
+                        val selected = candidates[dialogBinding.spinnerSession.selectedItemPosition]
                         lifecycleScope.launch {
-                            val focusMins = (lastSession.focusMs / 60000).toInt()
+                            val focusMins = (selected.focusMs / 60000).toInt()
                             val postId = withContext(Dispatchers.IO) {
                                 journalRepo.createPost(
-                                    sessionId = lastSession.id,
-                                    subject = lastSession.subject,
+                                    sessionId = selected.id,
+                                    subject = selected.subject,
                                     focusMinutes = focusMins,
                                     text = text
                                 )
                             }
                             if (postId != null) {
                                 withContext(Dispatchers.IO) {
-                                    repository.saveJournalPostId(lastSession.id, postId)
+                                    repository.saveJournalPostId(selected.id, postId)
                                 }
                                 Toast.makeText(this@JournalActivity, "Reflection saved", Toast.LENGTH_SHORT).show()
                             } else {
