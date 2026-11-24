@@ -1,5 +1,6 @@
 package com.example.focustrace
 
+import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -14,9 +15,11 @@ import com.example.focustrace.data.model.PeriodType
 import com.example.focustrace.data.repo.ReportRepository
 import com.example.focustrace.databinding.ActivityMainBinding
 import com.example.focustrace.databinding.BottomSheetProfileBinding
+import com.example.focustrace.detection.EarphoneSuggestionPrefs
 import com.example.focustrace.detection.FocusService
 import com.example.focustrace.detection.UsageStatsHelper
 import com.example.focustrace.ui.AiInsightTestActivity
+import com.example.focustrace.ui.PermissionHelper
 import com.example.focustrace.ui.PrepareActivity
 import com.example.focustrace.ui.ReportActivity
 import com.example.focustrace.ui.SessionActivity
@@ -37,6 +40,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val zoneId: ZoneId = ZoneId.systemDefault()
+    private val permissionHelper = PermissionHelper(this)
 
     private val reportRepo: ReportRepository by lazy {
         reportRepository
@@ -247,6 +251,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         sheetBinding.tvSignOutLabel.text = "Sign out"
+
+        val isEnabled = EarphoneSuggestionPrefs.isEnabled(this)
+        var isProgrammaticUpdate = true
+        sheetBinding.switchEarphoneSuggestion.isChecked = isEnabled
+        isProgrammaticUpdate = false
+
+        sheetBinding.btnProfileEarphoneSuggestion.setOnClickListener {
+            sheetBinding.switchEarphoneSuggestion.toggle()
+        }
+
+        sheetBinding.switchEarphoneSuggestion.setOnCheckedChangeListener { _, isChecked ->
+            if (isProgrammaticUpdate) return@setOnCheckedChangeListener
+            if (isChecked) {
+                permissionHelper.request(
+                    listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.POST_NOTIFICATIONS)
+                ) { result ->
+                    val btGranted = result[Manifest.permission.BLUETOOTH_CONNECT] != false
+                    val notifGranted = result[Manifest.permission.POST_NOTIFICATIONS] != false
+
+                    if (!btGranted || !notifGranted) {
+                        isProgrammaticUpdate = true
+                        sheetBinding.switchEarphoneSuggestion.isChecked = false
+                        isProgrammaticUpdate = false
+                        EarphoneSuggestionPrefs.setEnabled(this, false)
+                    } else {
+                        EarphoneSuggestionPrefs.setEnabled(this, true)
+                    }
+                }
+            } else {
+                EarphoneSuggestionPrefs.setEnabled(this, false)
+            }
+        }
 
         sheetBinding.btnProfilePermissions.setOnClickListener {
             dialog.dismiss()
