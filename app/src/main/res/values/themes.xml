@@ -6,4 +6,11 @@
     </style>
 
     <style name="Theme.FocusTrace" parent="Base.Theme.FocusTrace" />
+
+    <style name="Theme.FocusTrace.Splash" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/focus_bg_light</item>
+        <item name="android:statusBarColor">@color/focus_bg_light</item>
+        <item name="android:navigationBarColor">@color/focus_bg_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

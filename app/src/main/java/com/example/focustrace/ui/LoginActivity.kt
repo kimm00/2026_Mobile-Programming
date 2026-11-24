@@ -47,6 +47,16 @@ class LoginActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isTaskRoot()) {
+                    moveTaskToBack(true)
+                } else {
+                    finish()
+                }
+            }
+        })
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

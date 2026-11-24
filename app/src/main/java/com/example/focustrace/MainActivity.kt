@@ -54,6 +54,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isTaskRoot()) {
+                    moveTaskToBack(true)
+                } else {
+                    finish()
+                }
+            }
+        })
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
