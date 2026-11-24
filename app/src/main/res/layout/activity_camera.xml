@@ -58,6 +58,12 @@
         android:background="@drawable/bg_rounded_card"
         android:backgroundTint="#222222">
 
+        <!-- CameraX PreviewView -->
+        <androidx.camera.view.PreviewView
+            android:id="@+id/view_finder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <!-- Instruction Banner -->
         <TextView
             android:layout_width="wrap_content"
@@ -71,15 +77,6 @@
             android:text="Align your study space &amp; notes"
             android:textColor="@color/white"
             android:textSize="13sp" />
-
-        <!-- Mascot Viewfinder Graphic -->
-        <ImageView
-            android:layout_width="160dp"
-            android:layout_height="130dp"
-            android:layout_gravity="center"
-            android:alpha="0.8"
-            android:contentDescription="Mascot Viewfinder"
-            android:src="@drawable/ic_trace_calm_stone" />
 
         <!-- Overlay Stamp -->
         <LinearLayout
@@ -160,14 +157,6 @@
                 android:src="@drawable/ic_info"
                 app:tint="@color/white" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="CameraX UI Preview · Optional Photo Verification"
-            android:textColor="#A0A0A0"
-            android:textSize="11sp" />
 
     </LinearLayout>
 
