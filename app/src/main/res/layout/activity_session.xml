@@ -101,11 +101,23 @@
 
             <!-- Mascot Stone -->
             <ImageView
+                android:id="@+id/ivStone"
                 android:layout_width="140dp"
                 android:layout_height="110dp"
                 android:layout_marginTop="16dp"
-                android:contentDescription="Mascot"
-                android:src="@drawable/ic_trace_calm_stone" />
+                android:contentDescription="@string/stone_content_description_focusing"
+                android:src="@drawable/stone_focusing" />
+
+            <!-- Earphone Status -->
+            <TextView
+                android:id="@+id/tvEarphoneStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/earphone_connected_status"
+                android:textColor="@color/focus_text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <!-- Status Badge -->
             <TextView

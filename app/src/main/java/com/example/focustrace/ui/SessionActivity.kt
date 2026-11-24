@@ -22,6 +22,7 @@ import com.example.focustrace.sessionRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
@@ -101,6 +102,27 @@ class SessionActivity : AppCompatActivity() {
         setupListeners()
         setupBackPressHandler()
         observeActiveSession()
+        observeEarphoneConnection()
+    }
+
+    private fun observeEarphoneConnection() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repository.observeEarphoneConnected(sessionId)
+                    .distinctUntilChanged()
+                    .collect { connected ->
+                        if (connected) {
+                            binding.ivStone.setImageResource(com.example.focustrace.R.drawable.stone_headphones)
+                            binding.ivStone.contentDescription = getString(com.example.focustrace.R.string.stone_content_description_headphones)
+                            binding.tvEarphoneStatus.isVisible = true
+                        } else {
+                            binding.ivStone.setImageResource(com.example.focustrace.R.drawable.stone_focusing)
+                            binding.ivStone.contentDescription = getString(com.example.focustrace.R.string.stone_content_description_focusing)
+                            binding.tvEarphoneStatus.isVisible = false
+                        }
+                    }
+            }
+        }
     }
 
     private fun setupListeners() {

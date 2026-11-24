@@ -38,4 +38,9 @@
     <string name="earphone_notification_text">Start a focus session?</string>
     <string name="profile_earphone_suggestion_title">Suggest a session when earphones connect</string>
     <string name="profile_earphone_suggestion_desc">Get a prompt to start focusing when earphones connect</string>
+
+    <!-- F-17 Earphone Session Indicator -->
+    <string name="earphone_connected_status">Earphones connected</string>
+    <string name="stone_content_description_focusing">Focusing stone</string>
+    <string name="stone_content_description_headphones">Focusing stone with earphones connected</string>
 </resources>
