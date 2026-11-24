@@ -13,7 +13,7 @@ import com.example.focustrace.R
 import com.example.focustrace.data.model.PeriodType
 import com.example.focustrace.reportRepository
 import com.example.focustrace.sessionRepository
-import com.example.focustrace.ui.PrepareActivity
+import com.example.focustrace.ui.LoginActivity
 import com.example.focustrace.ui.SessionActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +75,9 @@ class FocusWidgetProvider : AppWidgetProvider() {
 
                         views.setChronometer(R.id.chrono_widget_remaining, SystemClock.elapsedRealtime(), null, false)
 
-                        val intent = Intent(context, PrepareActivity::class.java)
+                        val intent = Intent(context, LoginActivity::class.java).apply {
+                            putExtra(LoginActivity.EXTRA_OPEN_PREPARE, true)
+                        }
                         val pendingIntent = PendingIntent.getActivity(
                             context,
                             0,
