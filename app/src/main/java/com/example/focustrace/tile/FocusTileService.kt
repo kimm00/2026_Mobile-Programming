@@ -5,7 +5,7 @@ import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.example.focustrace.sessionRepository
-import com.example.focustrace.ui.PrepareActivity
+import com.example.focustrace.ui.LoginActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,7 +44,8 @@ class FocusTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val intent = Intent(this, PrepareActivity::class.java).apply {
+        val intent = Intent(this, LoginActivity::class.java).apply {
+            putExtra(LoginActivity.EXTRA_OPEN_PREPARE, true)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         val pendingIntent = PendingIntent.getActivity(

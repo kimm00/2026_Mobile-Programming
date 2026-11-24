@@ -202,7 +202,11 @@ class LoginActivity : AppCompatActivity() {
         ) == PackageManager.PERMISSION_GRANTED
 
         val targetActivity = if (usageGranted && notificationGranted) {
-            MainActivity::class.java
+            if (intent.getBooleanExtra(EXTRA_OPEN_PREPARE, false)) {
+                PrepareActivity::class.java
+            } else {
+                MainActivity::class.java
+            }
         } else {
             OnboardingActivity::class.java
         }
@@ -282,6 +286,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_OPEN_PREPARE = "extra_open_prepare"
         private const val KEY_IS_FORM_VISIBLE = "key_is_form_visible"
         private const val KEY_IS_SIGN_UP_MODE = "key_is_sign_up_mode"
     }
