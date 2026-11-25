@@ -70,4 +70,105 @@
     <string name="widget_start_session">Start session</string>
     <string name="widget_open_session">Open session</string>
     <string name="stone_content_description_widget">Focusing stone mascot</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">FocusTrace</string>
+    <string name="login_subtitle">See when your focus breaks.</string>
+    <string name="login_mascot_desc">Mascot</string>
+    <string name="login_mascot_subtext">Small focus, every day.</string>
+    <string name="login_debug_go_home">개발용: 홈으로 이동 (인증 건너뛰기)</string>
+    <string name="login_create_account">Create your account</string>
+    <string name="login_hint_email">Email</string>
+    <string name="login_hint_password">Password</string>
+    <string name="login_hint_confirm_password">Confirm Password</string>
+    <string name="login_password_hint">At least 8 characters.</string>
+    <string name="login_google_desc">Google</string>
+    <string name="login_continue_google">Continue with Google</string>
+    <string name="login_email_icon_desc">Email</string>
+    <string name="login_signin_email">Sign in with email</string>
+    <string name="login_toggle_auth">Already have an account? Sign in</string>
+    <string name="login_go_onboarding">Permission Setup (Onboarding)</string>
+    <string name="login_terms">By signing in, you agree to FocusTrace Terms and Privacy Policy.</string>
+
+    <!-- Onboarding Screen -->
+    <string name="onboarding_back_desc">Back</string>
+    <string name="onboarding_title">Permission Setup</string>
+    <string name="onboarding_step_subtitle">A few things before you focus</string>
+    <string name="onboarding_progress_count">0 of 3 completed</string>
+    <string name="onboarding_headline">Make room for focus.</string>
+    <string name="onboarding_description">These permissions help FocusTrace trace your sessions. You\'re always in control.</string>
+    <string name="onboarding_usage_desc">Usage Access</string>
+    <string name="onboarding_usage_title">Usage access</string>
+    <string name="onboarding_badge_required">Required</string>
+    <string name="onboarding_status_needs_setup">Needs Setup</string>
+    <string name="onboarding_usage_desc_text">To see which apps you open during a focus session.</string>
+    <string name="onboarding_shield_desc">Shield</string>
+    <string name="onboarding_privacy_text">App names never leave your phone.</string>
+    <string name="onboarding_open_settings">Open Settings</string>
+    <string name="onboarding_notifications_desc">Notifications</string>
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_desc_text">To show your remaining focus time in the notification bar.</string>
+    <string name="onboarding_allow">Allow</string>
+    <string name="onboarding_battery_desc">Battery optimization</string>
+    <string name="onboarding_battery_title">Battery optimization</string>
+    <string name="onboarding_badge_recommended">Recommended</string>
+    <string name="onboarding_battery_desc_text">So your session keeps running in the background.</string>
+    <string name="onboarding_set_up_later">Set up later</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_footer_notice">Allow usage access and notifications to continue. Both are required.</string>
+
+    <!-- Usage Permission Screen -->
+    <string name="usage_permission_description">FocusTrace needs Usage Access permission to record app usage during focus sessions.</string>
+    <string name="usage_permission_button">Open Usage Access Settings</string>
+
+    <!-- Home Screen -->
+    <string name="home_app_title">FocusTrace</string>
+    <string name="home_greeting_default">Good morning</string>
+    <string name="home_date_default">Wednesday, October 7, 2026</string>
+    <string name="home_bubble_headline">Ready to focus?</string>
+    <string name="home_bubble_subtext">Small focus, every day.</string>
+    <string name="home_start_icon_desc">Start</string>
+    <string name="home_start_button">Start Focus Session</string>
+    <string name="home_recommended_duration">Recommended: 45-min session</string>
+    <string name="home_todays_focus">Today\'s Focus</string>
+    <string name="home_focus_time_zero">0m</string>
+    <string name="home_focused_today">focused today</string>
+    <string name="home_count_zero">0</string>
+    <string name="home_phone_checks">Phone checks</string>
+    <string name="home_longest_focus_zero">0 min</string>
+    <string name="home_longest_interrupted">Longest uninterrupted</string>
+    <string name="home_ai_sparkles_desc">AI Sparkles</string>
+    <string name="home_ai_insight_title">AI Focus Insight</string>
+    <string name="home_chevron_desc">Chevron</string>
+    <string name="home_ai_default_recommendation">Set a single clear goal before launching each session.</string>
+    <string name="home_ai_default_supporting">Based on your recent study patterns.</string>
+    <string name="home_view_ai_insight">View Focus Insight</string>
+    <string name="home_weekly_progress">Weekly progress</string>
+    <string name="home_weekly_zero">0h 0m</string>
+    <string name="home_weekly_subtext">Recent 7 days · focus minutes per day</string>
+
+    <!-- Profile Bottom Sheet -->
+    <string name="profile_avatar_default">M</string>
+    <string name="profile_name_default">User Profile</string>
+    <string name="profile_email_default">user@example.com</string>
+    <string name="profile_permissions_title">Permissions</string>
+    <string name="profile_permissions_subtitle">Usage access, notifications, camera</string>
+    <string name="profile_chevron_desc">Chevron</string>
+    <string name="profile_sign_out">Sign out</string>
+
+    <!-- Journal Screen -->
+    <string name="journal_title">Journal</string>
+    <string name="journal_plus_desc">Plus</string>
+    <string name="journal_write_reflection">Write a reflection</string>
+    <string name="journal_reflections_heading">Reflections</string>
+    <string name="journal_newest_first">Newest first</string>
+    <string name="journal_empty_emoji">🪨</string>
+    <string name="journal_empty_title">No reflections yet</string>
+    <string name="journal_empty_desc">Complete a focus session and write a reflection to see your progress here.</string>
+
+    <!-- Reflection Dialog -->
+    <string name="reflection_dialog_title">Write a Reflection</string>
+    <string name="reflection_dialog_subtitle">Session reflection</string>
+    <string name="reflection_dropdown_desc">Dropdown</string>
+    <string name="reflection_hint">Write your reflection</string>
 </resources>
