@@ -26,17 +26,25 @@ class AiInsightService(
         input: AiFocusInput,
         forceFallback: Boolean = false
     ): AiInsightResult {
+        val totalSessions = input.weeklyStats.sumOf { it.totalSessions }
+        val totalFocusMins = input.weeklyStats.sumOf { it.totalFocusMinutes }
+
+        if (!AiInsightEngine.isDataSufficient(input) && !forceFallback) {
+            return AiInsightResult(
+                recommendedDurationMinutes = 25,
+                insights = emptyList(),
+                source = "INSUFFICIENT_DATA",
+                statusMessage = "Insufficient focus data",
+                actualFocusMinutes = totalFocusMins,
+                actualSessionsCount = totalSessions
+            )
+        }
+
         if (forceFallback) {
             return AiInsightEngine.generateRuleFallback(
                 input = input,
                 reason = "Simulated manual rule fallback"
             )
-        }
-
-        // 1. Input Validation: check if baseline data is sufficient (<30 mins total focus time)
-        val insufficientResult = AiInsightEngine.validateInput(input)
-        if (insufficientResult != null) {
-            return insufficientResult
         }
 
         // 2. Build Privacy-Safe Prompt Payload

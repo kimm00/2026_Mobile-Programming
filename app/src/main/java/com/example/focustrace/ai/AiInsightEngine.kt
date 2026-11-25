@@ -11,7 +11,17 @@ import org.json.JSONObject
  */
 object AiInsightEngine {
 
-    private const val MIN_REQUIRED_FOCUS_MINUTES = 30L
+    const val MIN_REQUIRED_FOCUS_MINUTES = 40L
+    const val MIN_REQUIRED_SESSIONS = 3
+
+    /**
+     * Checks if the 4-week input has sufficient data (>= 40 mins focus time AND >= 3 sessions).
+     */
+    fun isDataSufficient(input: AiFocusInput): Boolean {
+        val totalSessions = input.weeklyStats.sumOf { it.totalSessions }
+        val totalFocusMins = input.weeklyStats.sumOf { it.totalFocusMinutes }
+        return totalSessions >= MIN_REQUIRED_SESSIONS && totalFocusMins >= MIN_REQUIRED_FOCUS_MINUTES
+    }
 
     /**
      * Checks if the 4-week input has sufficient data.
@@ -21,10 +31,10 @@ object AiInsightEngine {
         val totalSessions = input.weeklyStats.sumOf { it.totalSessions }
         val totalFocusMins = input.weeklyStats.sumOf { it.totalFocusMinutes }
 
-        if (totalSessions == 0 || totalFocusMins < MIN_REQUIRED_FOCUS_MINUTES) {
+        if (!isDataSufficient(input)) {
             return generateRuleFallback(
                 input = input,
-                reason = "Insufficient historical focus data (< 30 minutes total focus time)"
+                reason = "Insufficient historical focus data (< 40 minutes or < 3 sessions)"
             )
         }
         return null
