@@ -257,6 +257,10 @@ class RoomSessionRepository(
         return longest
     }
 
+    override fun observeTotalFocusMs(): Flow<Long> {
+        return dao.observeTotalFocusMs()
+    }
+
     override fun observeRunningSession(): Flow<SessionEntity?> {
         return dao.observeRunningSession()
     }

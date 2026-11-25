@@ -3,12 +3,13 @@ package com.example.focustrace
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.focustrace.ai.AiInsightService
 import com.example.focustrace.ai.RoomAiFocusInputBuilder
 import com.example.focustrace.data.model.PeriodType
@@ -18,6 +19,7 @@ import com.example.focustrace.databinding.BottomSheetProfileBinding
 import com.example.focustrace.detection.EarphoneSuggestionPrefs
 import com.example.focustrace.detection.FocusService
 import com.example.focustrace.detection.UsageStatsHelper
+import com.example.focustrace.domain.StoneGrowth
 import com.example.focustrace.ui.AiInsightTestActivity
 import com.example.focustrace.ui.PermissionHelper
 import com.example.focustrace.ui.PrepareActivity
@@ -26,8 +28,11 @@ import com.example.focustrace.ui.SessionActivity
 import com.example.focustrace.ui.UsagePermissionActivity
 import com.example.focustrace.ui.report.FocusBarChartBinder
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -75,6 +80,67 @@ class MainActivity : AppCompatActivity() {
 
         setupHeaderAndGreeting()
         setupClickListeners()
+        observeStoneGrowth()
+    }
+
+    private fun observeStoneGrowth() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Update text on every total change
+                launch {
+                    sessionRepository.observeTotalFocusMs().collect { totalMs ->
+                        val level = StoneGrowth.levelFor(totalMs)
+                        val hours = totalMs / 3_600_000L
+                        val minutes = (totalMs % 3_600_000L) / 60_000L
+                        val nextAt = StoneGrowth.nextLevelAtMs(level)
+                        if (nextAt != null) {
+                            val nextHours = nextAt / 3_600_000L
+                            binding.tvStoneProgress.text = getString(R.string.stone_progress_format, hours, minutes, nextHours)
+                        } else {
+                            binding.tvStoneProgress.text = getString(R.string.stone_fully_grown_format, hours, minutes)
+                        }
+                    }
+                }
+
+                // Update image and check level-up with distinctUntilChanged on level
+                launch {
+                    val prefs = getSharedPreferences("focustrace_prefs", MODE_PRIVATE)
+                    sessionRepository.observeTotalFocusMs()
+                        .map { StoneGrowth.levelFor(it) }
+                        .distinctUntilChanged()
+                        .collect { level ->
+                            val drawableRes = when (level) {
+                                0 -> R.drawable.stone_grow_0
+                                1 -> R.drawable.stone_grow_1
+                                2 -> R.drawable.stone_grow_2
+                                else -> R.drawable.stone_grow_3
+                            }
+                            binding.ivMascot.setImageResource(drawableRes)
+
+                            val savedLevel = prefs.getInt("pref_last_stone_level", -1)
+                            if (savedLevel == -1) {
+                                prefs.edit().putInt("pref_last_stone_level", level).apply()
+                            } else if (level > savedLevel) {
+                                prefs.edit().putInt("pref_last_stone_level", level).apply()
+                                binding.ivMascot.animate()
+                                    .scaleX(1.15f)
+                                    .scaleY(1.15f)
+                                    .setDuration(150)
+                                    .withEndAction {
+                                        binding.ivMascot.animate()
+                                            .scaleX(1.0f)
+                                            .scaleY(1.0f)
+                                            .setDuration(150)
+                                            .start()
+                                    }
+                                    .start()
+
+                                Snackbar.make(binding.mainRoot, getString(R.string.stone_grow_celebration), Snackbar.LENGTH_LONG).show()
+                            }
+                        }
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -155,10 +221,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnNavJournal.setOnClickListener {
             startActivity(Intent(this, com.example.focustrace.ui.JournalActivity::class.java))
-        }
-
-        binding.btnNotifications.setOnClickListener {
-            Toast.makeText(this, "Notifications feature coming soon", Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="185dp"
+    android:viewportWidth="320"
+    android:viewportHeight="296">
+
+    <group android:translateY="40">
+        <path
+            android:fillColor="#EDF7E3"
+            android:pathData="M 25 224 a 135 12 0 1 0 270 0 a 135 12 0 1 0 -270 0" />
+        <path
+            android:fillColor="#D9DDD2"
+            android:pathData="M34 177C24 97 80 38 160 38C240 38 296 98 286 177C280 214 222 222 160 222C98 222 40 213 34 177Z" />
+        <path
+            android:fillColor="#C2E3A4"
+            android:pathData="M91 59C131 32 191 32 229 59C181 48 130 48 91 59Z" />
+        <path
+            android:strokeColor="#88C26C"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:pathData="M160 40V20" />
+        <path
+            android:fillColor="#88C26C"
+            android:pathData="M160 24C152 12 140 12 136 20C144 28 154 28 160 24Z" />
+        <path
+            android:fillColor="#A9D58A"
+            android:pathData="M160 22C168 10 180 10 184 18C176 26 166 26 160 22Z" />
+        <path
+            android:strokeColor="#45593A"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M106 141C113 149 127 149 134 141" />
+        <path
+            android:strokeColor="#45593A"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M186 141C193 149 207 149 214 141" />
+        <path
+            android:strokeColor="#45593A"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M146 174C155 183 165 183 174 174" />
+        <path
+            android:fillColor="#F6AE8E"
+            android:fillAlpha="0.65"
+            android:pathData="M 82 169 a 16 8 0 1 0 32 0 a 16 8 0 1 0 -32 0" />
+        <path
+            android:fillColor="#F6AE8E"
+            android:fillAlpha="0.65"
+            android:pathData="M 206 169 a 16 8 0 1 0 32 0 a 16 8 0 1 0 -32 0" />
+    </group>
+</vector>
