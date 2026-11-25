@@ -67,7 +67,7 @@
                     android:layout_width="200dp"
                     android:layout_height="150dp"
                     android:contentDescription="Mascot"
-                    android:src="@drawable/ic_trace_calm_stone" />
+                    android:src="@drawable/ic_trace_finish_stone" />
 
                 <TextView
                     android:id="@+id/tv_hero_heading"

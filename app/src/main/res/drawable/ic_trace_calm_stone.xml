@@ -1,39 +1,80 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="200dp"
     android:height="160dp"
-    android:viewportWidth="200"
-    android:viewportHeight="160">
+    android:viewportWidth="320"
+    android:viewportHeight="256">
 
-  <!-- Stone Body -->
-  <path
-      android:fillColor="#D2DACB"
-      android:pathData="M100,10 C160,10 190,60 190,110 C190,145 150,155 100,155 C50,155 10,145 10,110 C10,60 40,10 100,10 Z" />
+    <!-- Shadow / Base -->
+    <path
+        android:fillColor="#EDF7E3"
+        android:pathData="M160 236C234.558 236 295 230.627 295 224C295 217.373 234.558 212 160 212C85.4416 212 25 217.373 25 224C25 230.627 85.4416 236 160 236Z" />
 
-  <!-- Top Highlight -->
-  <path
-      android:fillColor="#B7CBAA"
-      android:pathData="M100,10 C145,10 175,45 170,75 C150,45 110,30 100,30 C90,30 50,45 30,75 C25,45 55,10 100,10 Z" />
+    <!-- Right Earphone/Arm element -->
+    <path
+        android:strokeColor="#C9CEC1"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:pathData="M280 160C296 150 304 134 302 118" />
 
-  <!-- Left Blush -->
-  <path
-      android:fillColor="#F6B8A2"
-      android:pathData="M45,95 C55,95 55,105 45,105 C35,105 35,95 45,95 Z" />
+    <!-- Stone Body -->
+    <path
+        android:fillColor="#D9DDD2"
+        android:pathData="M34 177C24 97 80 38 160 38C240 38 296 98 286 177C280 214 222 222 160 222C98 222 40 213 34 177Z" />
 
-  <!-- Right Blush -->
-  <path
-      android:fillColor="#F6B8A2"
-      android:pathData="M155,95 C165,95 165,105 155,105 C145,105 145,95 155,95 Z" />
+    <!-- Top Highlight -->
+    <path
+        android:fillColor="#C2E3A4"
+        android:pathData="M91 59C131 32 191 32 229 59C181 48 130 48 91 59Z" />
 
-  <!-- Sleeping Eyes -->
-  <path
-      android:strokeColor="#2E3C27"
-      android:strokeWidth="4"
-      android:strokeLineCap="round"
-      android:pathData="M65,85 Q75,95 85,85" />
+    <!-- Left Eye -->
+    <path
+        android:fillColor="#45593A"
+        android:pathData="M120 150C126.075 150 131 145.075 131 139C131 132.925 126.075 128 120 128C113.925 128 109 132.925 109 139C109 145.075 113.925 150 120 150Z" />
 
-  <path
-      android:strokeColor="#2E3C27"
-      android:strokeWidth="4"
-      android:strokeLineCap="round"
-      android:pathData="M115,85 Q125,95 135,85" />
+    <!-- Right Eye -->
+    <path
+        android:fillColor="#45593A"
+        android:pathData="M200 150C206.075 150 211 145.075 211 139C211 132.925 206.075 128 200 128C193.925 128 189 132.925 189 139C189 145.075 193.925 150 200 150Z" />
+
+    <!-- Left Eye Highlight -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M124 138.5C125.933 138.5 127.5 136.933 127.5 135C127.5 133.067 125.933 131.5 124 131.5C122.067 131.5 120.5 133.067 120.5 135C120.5 136.933 122.067 138.5 124 138.5Z" />
+
+    <!-- Right Eye Highlight -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M204 138.5C205.933 138.5 207.5 136.933 207.5 135C207.5 133.067 205.933 131.5 204 131.5C202.067 131.5 200.5 133.067 200.5 135C200.5 136.933 202.067 138.5 204 138.5Z" />
+
+    <!-- Mouth -->
+    <path
+        android:fillColor="#45593A"
+        android:pathData="M160 191C164.971 191 169 186.523 169 181C169 175.477 164.971 171 160 171C155.029 171 151 175.477 151 181C151 186.523 155.029 191 160 191Z" />
+
+    <!-- Left Blush -->
+    <path
+        android:fillColor="#F6AE8E"
+        android:fillAlpha="0.65"
+        android:pathData="M98 177C106.837 177 114 173.418 114 169C114 164.582 106.837 161 98 161C89.1634 161 82 164.582 82 169C82 173.418 89.1634 177 98 177Z" />
+
+    <!-- Right Blush -->
+    <path
+        android:fillColor="#F6AE8E"
+        android:fillAlpha="0.65"
+        android:pathData="M222 177C230.837 177 238 173.418 238 169C238 164.582 230.837 161 222 161C213.163 161 206 164.582 206 169C206 173.418 213.163 177 222 177Z" />
+
+    <!-- Sprout / Leaf 1 -->
+    <path
+        android:strokeColor="#88C26C"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M286 96C292 90 300 88 308 90" />
+
+    <!-- Sprout / Leaf 2 -->
+    <path
+        android:strokeColor="#88C26C"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M276 86C280 78 286 74 294 72" />
+
 </vector>

@@ -3,7 +3,6 @@ package com.example.focustrace
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -155,10 +154,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnNavJournal.setOnClickListener {
             startActivity(Intent(this, com.example.focustrace.ui.JournalActivity::class.java))
-        }
-
-        binding.btnNotifications.setOnClickListener {
-            Toast.makeText(this, "Notifications feature coming soon", Toast.LENGTH_SHORT).show()
         }
     }
 

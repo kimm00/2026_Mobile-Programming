@@ -27,16 +27,6 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <ImageView
-            android:id="@+id/btn_notifications"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Notifications"
-            android:padding="5dp"
-            android:src="@drawable/ic_bell"
-            app:tint="@color/focus_text_dark" />
-
         <FrameLayout
             android:id="@+id/btn_profile"
             android:layout_width="36dp"
@@ -135,7 +125,7 @@
                     android:layout_height="150dp"
                     android:layout_marginTop="12dp"
                     android:contentDescription="Focus Mascot"
-                    android:src="@drawable/ic_trace_calm_stone" />
+                    android:src="@drawable/ic_trace_home_stone" />
 
                 <!-- Hero CTA Button -->
                 <LinearLayout

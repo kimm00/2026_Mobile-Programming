@@ -94,7 +94,7 @@
                     android:layout_height="140dp"
                     android:layout_marginTop="12dp"
                     android:contentDescription="Mascot"
-                    android:src="@drawable/ic_trace_calm_stone" />
+                    android:src="@drawable/ic_trace_prepare_stone" />
 
                 <!-- Status Badge -->
                 <LinearLayout
