@@ -8,10 +8,10 @@ import org.junit.Test
 class AiInsightEngineTest {
 
     @Test
-    fun `validateInput returns null when focus time is 30 mins or more`() {
+    fun `validateInput returns null when focus time is 40 mins or more and sessions are 3 or more`() {
         val input = AiFocusInput(
             weeklyStats = listOf(
-                WeeklyFocusStats("W1", 1, 1, 0, 30, 0, 0, 30)
+                WeeklyFocusStats("W1", 3, 3, 0, 45, 0, 0, 30)
             ),
             earlyStopMemos = emptyList()
         )
@@ -20,10 +20,10 @@ class AiInsightEngineTest {
     }
 
     @Test
-    fun `validateInput returns fallback when focus time is under 30 mins`() {
+    fun `validateInput returns fallback when focus time is under 40 mins or sessions under 3`() {
         val input = AiFocusInput(
             weeklyStats = listOf(
-                WeeklyFocusStats("W1", 1, 0, 1, 15, 5, 2, 15)
+                WeeklyFocusStats("W1", 2, 1, 1, 35, 5, 2, 15)
             ),
             earlyStopMemos = emptyList()
         )
