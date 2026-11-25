@@ -62,10 +62,6 @@ class CustomCalendarView @JvmOverloads constructor(
 
     fun setSelectedDate(date: LocalDate) {
         selectedDate = date
-        if (YearMonth.from(date) != displayedYearMonth) {
-            displayedYearMonth = YearMonth.from(date)
-            onMonthChangedListener?.invoke(displayedYearMonth)
-        }
         render()
     }
 

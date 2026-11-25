@@ -40,7 +40,9 @@ data class AiFocusInput(
 data class AiInsightResult(
     val recommendedDurationMinutes: Int,
     val insights: List<String>,
-    val source: String, // "AI" or "RULE_FALLBACK"
+    val source: String, // "AI", "RULE_FALLBACK", or "INSUFFICIENT_DATA"
     val modelName: String? = null,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val actualFocusMinutes: Long = 0L,
+    val actualSessionsCount: Int = 0
 )

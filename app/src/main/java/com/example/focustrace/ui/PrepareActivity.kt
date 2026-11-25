@@ -101,6 +101,15 @@ class PrepareActivity : AppCompatActivity() {
             binding.npHours.value = savedInstanceState.getInt(KEY_NP_HOURS, 0)
             binding.npMinutes.value = savedInstanceState.getInt(KEY_NP_MINUTES, 0)
             updateDurationSummary()
+        } else {
+            val recommendedMinutes = intent.getIntExtra("extra_goal_minutes", -1)
+            if (recommendedMinutes > 0) {
+                val h = recommendedMinutes / 60
+                val m = recommendedMinutes % 60
+                binding.npHours.value = h
+                binding.npMinutes.value = m
+                updateDurationSummary()
+            }
         }
 
         setupAllowListCard()
