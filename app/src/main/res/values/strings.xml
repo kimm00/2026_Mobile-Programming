@@ -223,4 +223,60 @@
     <!-- Add Subject Dialog -->
     <string name="add_subject_title">Add subject</string>
     <string name="add_subject_hint">e.g. Operating Systems</string>
+
+    <!-- Finish Screen -->
+    <string name="finish_screen_title">Session Result</string>
+    <string name="finish_hero_heading">Nice work!</string>
+    <string name="finish_hero_subtext">Session completed successfully</string>
+    <string name="finish_status_completed">Completed</string>
+    <string name="finish_session_meta">Subject: General Study</string>
+    <string name="finish_metrics_title">Session Metrics</string>
+    <string name="finish_metric_focus_label">Focus Time</string>
+    <string name="finish_metric_checks_label">Phone Checks</string>
+    <string name="finish_metric_longest_label">Longest Uninterrupted</string>
+    <string name="finish_metric_phone_use_label">Phone Usage Time</string>
+    <string name="finish_timeline_title">Focus Timeline</string>
+    <string name="finish_timeline_focus_label">Focus</string>
+    <string name="finish_timeline_phone_label">Phone</string>
+    <string name="finish_distractions_title">What pulled you away</string>
+    <string name="finish_reflection_title">One-line Reflection</string>
+    <string name="finish_reflection_hint">Add a short reflection for your Journal</string>
+    <string name="finish_save_reflection">Save Reflection</string>
+    <string name="finish_sparkles_desc">Sparkles</string>
+    <string name="finish_summary_title">Session Summary</string>
+    <string name="finish_summary_generating">Generating session summary...</string>
+    <string name="finish_stretch_title">🙆 Stretch mission</string>
+    <string name="finish_stretch_skip">Skip</string>
+    <string name="finish_stretch_desc">Hold your phone and stretch your arms forward 10 times within 60 seconds.</string>
+    <string name="finish_stretch_status">⏱ Ready to start · counted with the accelerometer</string>
+    <string name="finish_stretch_start">Start stretching</string>
+    <string name="finish_completion_photo_desc">Completion Photo</string>
+    <string name="finish_done_button">Go to Home</string>
+
+    <!-- Camera Screen -->
+    <string name="camera_close_desc">Close</string>
+    <string name="camera_title">Take Completion Photo</string>
+    <string name="camera_flash_desc">Flash</string>
+    <string name="camera_instruction">Align your study space &amp; notes</string>
+    <string name="camera_stamp_icon_desc">Stamp Icon</string>
+    <string name="camera_stamp_default">FocusTrace · Biology · 45m</string>
+    <string name="camera_flip_desc">Flip Camera</string>
+
+    <!-- Photo Review Screen -->
+    <string name="photo_review_close_desc">Close</string>
+    <string name="photo_review_title">Review Photo</string>
+    <string name="photo_review_preview_desc">Photo Preview</string>
+    <string name="photo_review_stamp_icon_desc">Stamp Icon</string>
+    <string name="photo_review_stamp_default">FocusTrace · Biology · 45m</string>
+    <string name="photo_review_retake">Retake</string>
+    <string name="photo_review_use">Use Photo</string>
+    <string name="photo_review_private_notice">Photos stay private on your device.</string>
+
+    <!-- Photo Source Bottom Sheet -->
+    <string name="photo_source_title">Completion Photo</string>
+    <string name="photo_source_subtitle">Choose how you want to add a photo to your record.</string>
+    <string name="photo_source_camera_desc">Camera</string>
+    <string name="photo_source_camera_label">Take photo with Camera</string>
+    <string name="photo_source_gallery_desc">Gallery</string>
+    <string name="photo_source_gallery_label">Choose from Gallery</string>
 </resources>
