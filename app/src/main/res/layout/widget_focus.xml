@@ -4,72 +4,192 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:orientation="horizontal"
+    android:paddingStart="18dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp">
 
-    <TextView
-        android:id="@+id/tv_widget_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="FocusTrace"
-        android:textColor="#333333"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
+    <!-- Left Column -->
     <LinearLayout
-        android:id="@+id/layout_widget_idle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tv_widget_today_checks"
-            android:layout_width="wrap_content"
+        <!-- Header Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_widget_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_title"
+                android:textColor="@color/focus_text_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/layout_widget_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_widget_chip"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/bg_dot_green" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/widget_status_focusing"
+                    android:textColor="@color/focus_text_dark"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Idle State -->
+        <LinearLayout
+            android:id="@+id/layout_widget_idle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Today: 0 checks" />
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btn_widget_start"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Start session" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="true"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
-    </LinearLayout>
+                <TextView
+                    android:id="@+id/tv_widget_today_checks"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="0"
+                    android:textColor="@color/focus_text_dark"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
 
-    <LinearLayout
-        android:id="@+id/layout_widget_running"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginBottom="3dp"
+                    android:includeFontPadding="false"
+                    android:text="@string/widget_checks_label"
+                    android:textColor="@color/focus_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-        <TextView
-            android:id="@+id/tv_widget_subject"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Subject"
-            android:textStyle="bold" />
+            <TextView
+                android:id="@+id/btn_widget_start"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_button_primary"
+                android:drawableStart="@drawable/ic_play"
+                android:drawablePadding="6dp"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/widget_start_session"
+                android:textColor="@color/focus_text_dark"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-        <Chronometer
-            android:id="@+id/chrono_widget_remaining"
-            android:layout_width="wrap_content"
+        </LinearLayout>
+
+        <!-- Running State -->
+        <LinearLayout
+            android:id="@+id/layout_widget_running"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textSize="24sp" />
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <Button
-            android:id="@+id/btn_widget_open"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Open session" />
+            <TextView
+                android:id="@+id/tv_widget_subject"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Subject"
+                android:textColor="@color/focus_text_secondary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:baselineAligned="true"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <Chronometer
+                    android:id="@+id/chrono_widget_remaining"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/focus_text_dark"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginBottom="3dp"
+                    android:includeFontPadding="false"
+                    android:text="@string/widget_timer_left"
+                    android:textColor="@color/focus_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_widget_open"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_button_primary"
+                android:drawableStart="@drawable/ic_play"
+                android:drawablePadding="6dp"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/widget_open_session"
+                android:textColor="@color/focus_text_dark"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
 
     </LinearLayout>
+
+    <!-- Right Column (Stone Mascot) -->
+    <ImageView
+        android:id="@+id/iv_widget_stone"
+        android:layout_width="124dp"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/stone_content_description_widget"
+        android:scaleType="fitCenter"
+        android:src="@drawable/stone_calm" />
 
 </LinearLayout>

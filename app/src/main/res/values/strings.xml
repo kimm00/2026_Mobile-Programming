@@ -58,4 +58,13 @@
     <string name="photo_source_gallery">Choose from gallery</string>
     <string name="share_photo_button">Share Photo</string>
     <string name="share_photo_text">I focused for %d min on %s with FocusTrace</string>
+
+    <!-- F-10 Widget -->
+    <string name="widget_title">FocusTrace</string>
+    <string name="widget_status_focusing">Focusing</string>
+    <string name="widget_checks_label">checks today</string>
+    <string name="widget_timer_left">left</string>
+    <string name="widget_start_session">Start session</string>
+    <string name="widget_open_session">Open session</string>
+    <string name="stone_content_description_widget">Focusing stone mascot</string>
 </resources>
