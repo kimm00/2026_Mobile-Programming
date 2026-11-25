@@ -44,7 +44,7 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashStartTime = SystemClock.elapsedRealtime()
-        val splashDuration = 2000L
+        val splashDuration = 1500L
 
         setTheme(R.style.Theme_FocusTrace)
         super.onCreate(savedInstanceState)
