@@ -48,6 +48,9 @@ interface SessionRepository {
         endAt: Long? = null,
     )
 
+    /** MainActivity calls it. */
+    fun observeTotalFocusMs(): Flow<Long>
+
     /** Called by SessionActivity and App Widget to observe the currently active RUNNING session. */
     fun observeRunningSession(): Flow<SessionEntity?>
 

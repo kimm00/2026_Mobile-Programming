@@ -43,6 +43,10 @@
     <string name="earphone_connected_status">Earphones connected</string>
     <string name="stone_content_description_focusing">Focusing stone</string>
     <string name="stone_content_description_headphones">Focusing stone with earphones connected</string>
+    <string name="stone_content_description">Growing Stone Mascot</string>
+    <string name="stone_progress_format">%1$dh %2$dm focused · next stage at %3$dh</string>
+    <string name="stone_fully_grown_format">%1$dh %2$dm focused · fully grown</string>
+    <string name="stone_grow_celebration">Your stone grew!</string>
 
     <!-- F-08 Completion Photo -->
     <string name="photo_card_title">Completion Photo</string>

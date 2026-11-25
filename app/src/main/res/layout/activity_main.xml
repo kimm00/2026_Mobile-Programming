@@ -124,8 +124,17 @@
                     android:layout_width="200dp"
                     android:layout_height="150dp"
                     android:layout_marginTop="12dp"
-                    android:contentDescription="Focus Mascot"
-                    android:src="@drawable/ic_trace_home_stone" />
+                    android:contentDescription="@string/stone_content_description"
+                    android:src="@drawable/stone_grow_0" />
+
+                <TextView
+                    android:id="@+id/tv_stone_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/focus_text_dark"
+                    android:textSize="12sp"
+                    tools:text="0h 0m focused · next stage at 1h" />
 
                 <!-- Hero CTA Button -->
                 <LinearLayout

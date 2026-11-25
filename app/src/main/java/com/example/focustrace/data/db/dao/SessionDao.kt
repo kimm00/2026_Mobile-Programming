@@ -238,6 +238,9 @@ abstract class SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertStretchMission(mission: StretchMissionEntity): Long
 
+    @Query("SELECT COALESCE(SUM(focusMs), 0) FROM sessions WHERE isSample = 0 AND status != 'RUNNING'")
+    abstract fun observeTotalFocusMs(): Flow<Long>
+
     @Query("SELECT * FROM stretch_missions WHERE sessionId = :sessionId LIMIT 1")
     abstract suspend fun getStretchMission(sessionId: Long): StretchMissionEntity?
 }
