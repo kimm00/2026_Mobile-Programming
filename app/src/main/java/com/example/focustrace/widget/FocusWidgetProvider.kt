@@ -52,6 +52,8 @@ class FocusWidgetProvider : AppWidgetProvider() {
                     if (running != null) {
                         views.setViewVisibility(R.id.layout_widget_idle, View.GONE)
                         views.setViewVisibility(R.id.layout_widget_running, View.VISIBLE)
+                        views.setViewVisibility(R.id.layout_widget_status, View.VISIBLE)
+                        views.setImageViewResource(R.id.iv_widget_stone, R.drawable.stone_reading)
                         views.setTextViewText(R.id.tv_widget_subject, running.subject)
 
                         val remainingMs = (running.startAt + running.goalMinutes * 60_000L - System.currentTimeMillis()).coerceAtLeast(0L)
@@ -71,7 +73,9 @@ class FocusWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.layout_widget_idle, View.VISIBLE)
                         views.setViewVisibility(R.id.layout_widget_running, View.GONE)
-                        views.setTextViewText(R.id.tv_widget_today_checks, "Today: $todayChecks checks")
+                        views.setViewVisibility(R.id.layout_widget_status, View.GONE)
+                        views.setImageViewResource(R.id.iv_widget_stone, R.drawable.stone_calm)
+                        views.setTextViewText(R.id.tv_widget_today_checks, todayChecks.toString())
 
                         views.setChronometer(R.id.chrono_widget_remaining, SystemClock.elapsedRealtime(), null, false)
 
