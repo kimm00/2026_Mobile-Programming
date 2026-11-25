@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Typeface
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.focustrace.MainActivity
 import com.example.focustrace.R
 import com.example.focustrace.databinding.LayoutBottomNavBinding
@@ -64,5 +66,15 @@ object BottomNavHelper {
         bindTab(Tab.HOME, nav.btnNavHome, nav.ivNavHome, nav.tvNavHome)
         bindTab(Tab.REPORT, nav.btnNavReport, nav.ivNavReport, nav.tvNavReport)
         bindTab(Tab.JOURNAL, nav.btnNavJournal, nav.ivNavJournal, nav.tvNavJournal)
+
+        ViewCompat.setOnApplyWindowInsetsListener(nav.root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val inset = systemBars.bottom
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, inset)
+            val baseHeight = (64 * activity.resources.displayMetrics.density).toInt()
+            v.layoutParams.height = baseHeight + inset
+            v.requestLayout()
+            insets
+        }
     }
 }
