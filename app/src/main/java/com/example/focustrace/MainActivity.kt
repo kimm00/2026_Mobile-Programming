@@ -21,6 +21,7 @@ import com.example.focustrace.detection.FocusService
 import com.example.focustrace.detection.UsageStatsHelper
 import com.example.focustrace.domain.StoneGrowth
 import com.example.focustrace.ui.AiInsightTestActivity
+import com.example.focustrace.ui.BottomNavHelper
 import com.example.focustrace.ui.PermissionHelper
 import com.example.focustrace.ui.PrepareActivity
 import com.example.focustrace.ui.ReportActivity
@@ -211,17 +212,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AiInsightTestActivity::class.java))
         }
 
-        binding.btnNavHome.setOnClickListener {
-            // Already on Home
-        }
-
-        binding.btnNavReport.setOnClickListener {
-            startActivity(Intent(this, ReportActivity::class.java))
-        }
-
-        binding.btnNavJournal.setOnClickListener {
-            startActivity(Intent(this, com.example.focustrace.ui.JournalActivity::class.java))
-        }
+        BottomNavHelper.setup(this, binding.bottomNav, BottomNavHelper.Tab.HOME)
     }
 
     private fun loadTodaySummary() {

@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">FocusTrace</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_report">Report</string>
+    <string name="nav_journal">Journal</string>
 
     <!-- F-04 Early Stop Screen -->
     <string name="early_stop_title">Why did you stop early?</string>

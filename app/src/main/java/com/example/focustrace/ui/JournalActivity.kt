@@ -78,19 +78,7 @@ class JournalActivity : AppCompatActivity() {
             showWriteReflectionDialog()
         }
 
-        binding.btnNavHome.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-        }
-
-        binding.btnNavReport.setOnClickListener {
-            startActivity(Intent(this, ReportActivity::class.java))
-            finish()
-        }
-
-        binding.btnNavJournal.setOnClickListener {
-            // Already on Journal
-        }
+        BottomNavHelper.setup(this, binding.bottomNav, BottomNavHelper.Tab.JOURNAL)
     }
 
     private fun loadReflections() {

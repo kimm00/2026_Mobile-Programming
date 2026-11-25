@@ -67,19 +67,7 @@ class ReportActivity : AppCompatActivity() {
             startActivity(Intent(this, AiInsightTestActivity::class.java))
         }
 
-        binding.btnNavHome.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-        }
-
-        binding.btnNavReport.setOnClickListener {
-            // Already on Report
-        }
-
-        binding.btnNavJournal.setOnClickListener {
-            startActivity(Intent(this, JournalActivity::class.java))
-            finish()
-        }
+        BottomNavHelper.setup(this, binding.bottomNav, BottomNavHelper.Tab.REPORT)
     }
 
     private fun setupViewModeToggle() {
