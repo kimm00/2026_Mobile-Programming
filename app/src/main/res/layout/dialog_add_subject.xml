@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Add subject"
+        android:text="@string/add_subject_title"
         android:textColor="@color/focus_text_dark"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -31,7 +31,7 @@
             android:id="@+id/et_new_subject"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="e.g. Operating Systems"
+            android:hint="@string/add_subject_hint"
             android:inputType="text"
             android:maxLines="1"
             android:singleLine="true"

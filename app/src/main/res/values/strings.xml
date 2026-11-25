@@ -171,4 +171,56 @@
     <string name="reflection_dialog_subtitle">Session reflection</string>
     <string name="reflection_dropdown_desc">Dropdown</string>
     <string name="reflection_hint">Write your reflection</string>
+
+    <!-- Prepare Session Screen -->
+    <string name="prepare_screen_title">Prepare Session</string>
+    <string name="prepare_bubble_headline">Let\'s set up your focus session!</string>
+    <string name="prepare_bubble_subtext">I\'ll guide you through it</string>
+    <string name="prepare_badge_status">Not started yet</string>
+    <string name="prepare_subject_title">What are you studying?</string>
+    <string name="prepare_plan_title">One-line plan</string>
+    <string name="prepare_plan_hint">e.g. Finish Chapter 4</string>
+    <string name="prepare_duration_title">How long do you want to focus?</string>
+    <string name="prepare_hours_title">Hours</string>
+    <string name="prepare_minutes_title">Minutes</string>
+    <string name="prepare_min_duration">Min 1 min</string>
+    <string name="prepare_duration_summary">Selected: 0 h 45 min</string>
+    <string name="prepare_allow_list_title">Allow List</string>
+    <string name="prepare_allowed_apps_summary">No allowed apps selected</string>
+    <string name="prepare_allow_list_desc">Allowed apps don\'t count as distractions. FocusTrace never blocks phone usage.</string>
+    <string name="prepare_tracing_notice">Tracing starts only when you tap Start Focus Session.</string>
+    <string name="prepare_info_desc">Info</string>
+    <string name="prepare_list_desc">List</string>
+    <string name="prepare_play_desc">Play</string>
+
+    <!-- Session Screen -->
+    <string name="session_title">Focus Session</string>
+    <string name="session_target_default">Finish Chapter 4 · 45 min target</string>
+    <string name="session_timer_remaining">remaining</string>
+    <string name="session_recording_active">Recording active</string>
+    <string name="session_monitoring_text">Monitoring phone checks in background...</string>
+    <string name="session_early_stop_button">Go to Early Stop</string>
+    <string name="session_finish_button">Go to Finish</string>
+
+    <!-- Early Stop Screen -->
+    <string name="early_stop_mascot_desc">Distracted Mascot</string>
+    <string name="early_stop_question_title">Why are you ending early?</string>
+    <string name="early_stop_question_subtitle">A quick check-in helps spot your patterns.</string>
+    <string name="early_stop_reason_finished_early">Finished early</string>
+    <string name="early_stop_reason_lost_focus">Lost focus</string>
+    <string name="early_stop_reason_urgent_task">Urgent task</string>
+    <string name="early_stop_reason_schedule_changed">Schedule changed</string>
+    <string name="early_stop_optional_note">Optional note</string>
+    <string name="early_stop_hint_note">Add a note</string>
+    <string name="early_stop_continue_button">Continue Session</string>
+    <string name="early_stop_end_button">End Session</string>
+
+    <!-- Allow List Dialog -->
+    <string name="allow_list_title">Allowed apps</string>
+    <string name="allow_list_desc">Apps you need for studying. They are recorded but not counted as distractions.</string>
+    <string name="allow_list_ok">OK</string>
+
+    <!-- Add Subject Dialog -->
+    <string name="add_subject_title">Add subject</string>
+    <string name="add_subject_hint">e.g. Operating Systems</string>
 </resources>
