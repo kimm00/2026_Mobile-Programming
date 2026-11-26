@@ -1,56 +1,44 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="110dp"
-    android:height="110dp"
-    android:viewportWidth="110"
-    android:viewportHeight="110">
-
-  <!-- Ground -->
+    android:width="106dp"
+    android:height="85dp"
+    android:viewportWidth="106"
+    android:viewportHeight="85">
   <path
-      android:fillColor="#E0E8D9"
-      android:pathData="M10,95 C40,95 70,95 100,95 C105,95 105,100 100,100 C70,100 40,100 10,100 Z" />
-
-  <!-- Distracted Stone Body -->
+      android:pathData="M52.8,77.88C77.4,77.88 97.35,76.11 97.35,73.92C97.35,71.73 77.4,69.96 52.8,69.96C28.2,69.96 8.25,71.73 8.25,73.92C8.25,76.11 28.2,77.88 52.8,77.88Z"
+      android:fillColor="#FDE9DF"/>
   <path
-      android:fillColor="#D2DACB"
-      android:pathData="M55,20 C85,20 100,50 100,80 C100,95 80,98 55,98 C30,98 10,95 10,80 C10,50 25,20 55,20 Z" />
-
-  <!-- Top Highlight -->
+      android:pathData="M11.22,58.41C7.92,32.01 26.4,12.54 52.8,12.54C79.2,12.54 97.68,32.34 94.38,58.41C92.4,70.62 73.26,73.26 52.8,73.26C32.34,73.26 13.2,70.29 11.22,58.41Z"
+      android:fillColor="#D9DDD2"/>
   <path
-      android:fillColor="#B7CBAA"
-      android:pathData="M55,20 C78,20 92,38 90,58 C80,38 60,30 55,30 C50,30 30,38 20,58 C18,38 32,20 55,20 Z" />
-
-  <!-- Blushes -->
+      android:pathData="M30.03,19.47C43.23,10.56 63.03,10.56 75.57,19.47C59.73,15.84 42.9,15.84 30.03,19.47Z"
+      android:fillColor="#C2E3A4"/>
   <path
-      android:fillColor="#F6B8A2"
-      android:pathData="M26,72 C31,72 31,78 26,78 C21,78 21,72 26,72 Z" />
+      android:pathData="M39.6,50.16C41.6,50.16 43.23,48.53 43.23,46.53C43.23,44.53 41.6,42.9 39.6,42.9C37.6,42.9 35.97,44.53 35.97,46.53C35.97,48.53 37.6,50.16 39.6,50.16Z"
+      android:fillColor="#45593A"/>
   <path
-      android:fillColor="#F6B8A2"
-      android:pathData="M84,72 C89,72 89,78 84,78 C79,78 79,72 84,72 Z" />
-
-  <!-- Confused/Sad Eyes -->
+      android:pathData="M66,50.16C68,50.16 69.63,48.53 69.63,46.53C69.63,44.53 68,42.9 66,42.9C64,42.9 62.37,44.53 62.37,46.53C62.37,48.53 64,50.16 66,50.16Z"
+      android:fillColor="#45593A"/>
   <path
-      android:strokeColor="#2E3C27"
-      android:strokeWidth="3.5"
-      android:strokeLineCap="round"
-      android:pathData="M38,60 L48,65" />
-
+      android:pathData="M47.52,60.39C51.04,57.97 54.56,57.97 58.08,60.39"
+      android:strokeWidth="1.98"
+      android:fillColor="#00000000"
+      android:strokeColor="#45593A"
+      android:strokeLineCap="round"/>
   <path
-      android:strokeColor="#2E3C27"
-      android:strokeWidth="3.5"
-      android:strokeLineCap="round"
-      android:pathData="M72,60 L62,65" />
-
-  <!-- Sad Mouth -->
+      android:pathData="M32.34,58.41C35.26,58.41 37.62,57.23 37.62,55.77C37.62,54.31 35.26,53.13 32.34,53.13C29.42,53.13 27.06,54.31 27.06,55.77C27.06,57.23 29.42,58.41 32.34,58.41Z"
+      android:strokeAlpha="0.65"
+      android:fillColor="#F6AE8E"
+      android:fillAlpha="0.65"/>
   <path
-      android:strokeColor="#2E3C27"
-      android:strokeWidth="3.5"
-      android:strokeLineCap="round"
-      android:pathData="M48,78 Q55,72 62,78" />
-
-  <!-- Stress Lightning Bolt -->
+      android:pathData="M73.26,58.41C76.18,58.41 78.54,57.23 78.54,55.77C78.54,54.31 76.18,53.13 73.26,53.13C70.34,53.13 67.98,54.31 67.98,55.77C67.98,57.23 70.34,58.41 73.26,58.41Z"
+      android:strokeAlpha="0.65"
+      android:fillColor="#F6AE8E"
+      android:fillAlpha="0.65"/>
   <path
-      android:fillColor="#F6A282"
-      android:pathData="M88,25 L98,15 L93,30 L102,28 L88,48 L92,35 Z" />
-
+      android:pathData="M97.35,3.3L91.41,15.84H99.33L93.39,29.37"
+      android:strokeLineJoin="round"
+      android:strokeWidth="2.64"
+      android:fillColor="#00000000"
+      android:strokeColor="#F6AE8E"
+      android:strokeLineCap="round"/>
 </vector>
