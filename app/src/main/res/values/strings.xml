@@ -158,6 +158,8 @@
     <string name="profile_permissions_title">Permissions</string>
     <string name="profile_permissions_subtitle">Usage access, notifications, camera</string>
     <string name="profile_chevron_desc">Chevron</string>
+    <string name="profile_load_demo_data">Load demo data</string>
+    <string name="profile_clear_demo_data">Clear demo data</string>
     <string name="profile_sign_out">Sign out</string>
 
     <!-- Journal Screen -->
