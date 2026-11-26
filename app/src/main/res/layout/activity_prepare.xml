@@ -42,9 +42,11 @@
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/prepare_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:background="@color/focus_surface_white"
         android:fillViewport="true">
 
         <LinearLayout

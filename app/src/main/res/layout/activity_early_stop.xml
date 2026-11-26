@@ -10,6 +10,7 @@
 
     <!-- Bottom Sheet Card Container -->
     <LinearLayout
+        android:id="@+id/earlyStopSheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"

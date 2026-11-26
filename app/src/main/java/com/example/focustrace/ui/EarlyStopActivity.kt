@@ -56,7 +56,16 @@ class EarlyStopActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.earlyStopRoot) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            val baseBottomPadding = (24 * resources.displayMetrics.density).toInt()
+            val maxBottom = maxOf(systemBars.bottom, ime.bottom)
+            binding.earlyStopSheet.setPadding(
+                binding.earlyStopSheet.paddingLeft,
+                binding.earlyStopSheet.paddingTop,
+                binding.earlyStopSheet.paddingRight,
+                baseBottomPadding + maxBottom
+            )
             insets
         }
 
