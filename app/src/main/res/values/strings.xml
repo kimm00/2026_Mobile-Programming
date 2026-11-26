@@ -279,4 +279,58 @@
     <string name="photo_source_camera_label">Take photo with Camera</string>
     <string name="photo_source_gallery_desc">Gallery</string>
     <string name="photo_source_gallery_label">Choose from Gallery</string>
+
+    <!-- Report Screen & Fragments -->
+    <string name="report_title">Focus Report</string>
+    <string name="report_sparkles_desc">Sparkles</string>
+    <string name="report_ai_insight">AI Insight</string>
+    <string name="report_tab_overview">Overview</string>
+    <string name="report_tab_calendar">Calendar</string>
+    <string name="report_period_day">Day</string>
+    <string name="report_period_week">Week</string>
+    <string name="report_period_month">Month</string>
+    <string name="report_total_focus">Total focus</string>
+    <string name="report_sessions_label">Sessions</string>
+    <string name="report_phone_checks">Phone checks</string>
+    <string name="report_calendar_empty">No sessions recorded on this day.</string>
+    <string name="report_calendar_footer">Tap a session to see its saved record.</string>
+    <string name="report_stone_desc">Calm stone</string>
+    <string name="report_total_focus_time">Total focus time</string>
+    <string name="report_checks_per_hour">Checks per focus hour</string>
+    <string name="report_goal_completion_rate">Goal completion rate</string>
+    <string name="report_longest_focus_period">Longest focus period</string>
+    <string name="report_what_pulled_you_away">What pulled you away</string>
+    <string name="report_allowed_apps_excluded">During focus sessions · allowed apps excluded</string>
+    <string name="report_footer_encouragement">Patterns help you improve, not judge your day. Explore your Focus Insight for a practical next step.</string>
+    <string name="report_focus_time_by_day">Focus time by day</string>
+    <string name="report_phone_usage_time_of_day">Phone usage by time of day</string>
+    <string name="report_early_stop_reasons">Early Stop reasons</string>
+    <string name="report_focus_time_by_week">Focus time by week</string>
+
+    <!-- Custom Calendar View -->
+    <string name="calendar_weekday_sun">S</string>
+    <string name="calendar_weekday_mon">M</string>
+    <string name="calendar_weekday_tue">T</string>
+    <string name="calendar_weekday_wed">W</string>
+    <string name="calendar_weekday_thu">T</string>
+    <string name="calendar_weekday_fri">F</string>
+    <string name="calendar_weekday_sat">S</string>
+    <string name="calendar_legend_has_sessions">Has sessions</string>
+    <string name="calendar_legend_today">Today</string>
+    <string name="calendar_legend_selected">Selected</string>
+
+    <!-- Calendar Session Item -->
+    <string name="calendar_detail_desc">Detail</string>
+
+    <!-- AI Insight Screen -->
+    <string name="ai_insight_title">Focus Insight</string>
+    <string name="ai_insight_badge">AI Focus Insight</string>
+    <string name="ai_insight_insufficient_title">Let\'s build your focus history.</string>
+    <string name="ai_insight_start_session">Start a Focus Session</string>
+    <string name="ai_insight_source_badge">AI-powered insights</string>
+    <string name="ai_insight_subtitle">Based on your recent focus history</string>
+    <string name="ai_insight_lightbulb_desc">Lightbulb</string>
+    <string name="ai_insight_recommended_header">RECOMMENDED NEXT STEP</string>
+    <string name="ai_insight_recommended_step">Set a single clear goal before launching each focus block.</string>
+    <string name="ai_insight_key_pattern">Key Focus Pattern</string>
 </resources>

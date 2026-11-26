@@ -22,7 +22,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/onboarding_back_desc"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/focus_text_dark" />
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Focus Insight"
+            android:text="@string/ai_insight_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -66,7 +66,7 @@
                 <ImageView
                     android:layout_width="14dp"
                     android:layout_height="14dp"
-                    android:contentDescription="Sparkles"
+                    android:contentDescription="@string/report_sparkles_desc"
                     android:src="@drawable/ic_sparkles"
                     app:tint="@color/focus_text_dark" />
 
@@ -74,7 +74,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="AI Focus Insight"
+                    android:text="@string/ai_insight_badge"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -112,7 +112,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Let's build your focus history."
+                    android:text="@string/ai_insight_insufficient_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -167,7 +167,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Play"
+                        android:contentDescription="@string/prepare_play_desc"
                         android:src="@drawable/ic_play"
                         app:tint="@color/focus_text_dark" />
 
@@ -175,7 +175,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Start a Focus Session"
+                        android:text="@string/ai_insight_start_session"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -198,7 +198,7 @@
                     android:background="@drawable/bg_status_badge"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="AI-powered insights"
+                    android:text="@string/ai_insight_source_badge"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -208,7 +208,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Based on your recent focus history"
+                    android:text="@string/ai_insight_subtitle"
                     android:textColor="@color/focus_text_secondary"
                     android:textSize="13sp" />
 
@@ -230,7 +230,7 @@
                         <ImageView
                             android:layout_width="18dp"
                             android:layout_height="18dp"
-                            android:contentDescription="Lightbulb"
+                            android:contentDescription="@string/ai_insight_lightbulb_desc"
                             android:src="@drawable/ic_lightbulb"
                             app:tint="@color/focus_text_dark" />
 
@@ -238,7 +238,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="RECOMMENDED NEXT STEP"
+                            android:text="@string/ai_insight_recommended_header"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -254,7 +254,7 @@
                         <ImageView
                             android:layout_width="120dp"
                             android:layout_height="100dp"
-                            android:contentDescription="Mascot"
+                            android:contentDescription="@string/login_mascot_desc"
                             android:src="@drawable/ic_trace_calm_stone" />
 
                         <LinearLayout
@@ -295,7 +295,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Set a single clear goal before launching each focus block."
+                        android:text="@string/ai_insight_recommended_step"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -323,7 +323,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Key Focus Pattern"
+                        android:text="@string/ai_insight_key_pattern"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -367,7 +367,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Play"
+                        android:contentDescription="@string/prepare_play_desc"
                         android:src="@drawable/ic_play"
                         app:tint="@color/focus_text_dark" />
 
@@ -376,7 +376,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Start 45-Min Session"
+                        android:text="@string/ai_insight_start_session"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />

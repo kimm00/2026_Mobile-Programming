@@ -76,7 +76,7 @@
                 <ImageView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:contentDescription="Calm stone"
+                    android:contentDescription="@string/report_stone_desc"
                     android:src="@drawable/ic_trace_calm_stone" />
 
                 <TextView
@@ -115,7 +115,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Total focus time"
+                        android:text="@string/report_total_focus_time"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -138,7 +138,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Checks per focus hour"
+                        android:text="@string/report_checks_per_hour"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -173,7 +173,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Goal completion rate"
+                        android:text="@string/report_goal_completion_rate"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -196,7 +196,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Longest focus period"
+                        android:text="@string/report_longest_focus_period"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -225,7 +225,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sessions"
+                android:text="@string/report_sessions_label"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -250,7 +250,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="What pulled you away"
+                android:text="@string/report_what_pulled_you_away"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -259,7 +259,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="During focus sessions · allowed apps excluded"
+                android:text="@string/report_allowed_apps_excluded"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="12sp" />
 
@@ -277,7 +277,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
-            android:text="Patterns help you improve, not judge your day. Explore your Focus Insight for a practical next step."
+            android:text="@string/report_footer_encouragement"
             android:textColor="@color/focus_text_dark"
             android:textSize="12sp" />
 
