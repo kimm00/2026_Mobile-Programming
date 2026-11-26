@@ -21,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Focus Session"
+            android:text="@string/session_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Finish Chapter 4 · 45 min target"
+                android:text="@string/session_target_default"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="14sp" />
 
@@ -92,7 +92,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="remaining"
+                        android:text="@string/session_timer_remaining"
                         android:textColor="@color/focus_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -127,7 +127,7 @@
                 android:background="@drawable/bg_status_badge"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="4dp"
-                android:text="Recording active"
+                android:text="@string/session_recording_active"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -144,7 +144,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Monitoring phone checks in background..."
+                    android:text="@string/session_monitoring_text"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="14sp" />
 
@@ -162,7 +162,7 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="Go to Early Stop"
+                    android:text="@string/session_early_stop_button"
                     android:textColor="@color/focus_text_dark"
                     app:strokeColor="@color/focus_border_green" />
 
@@ -172,7 +172,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="10dp"
                     android:backgroundTint="@color/focus_brand_green"
-                    android:text="Go to Finish"
+                    android:text="@string/session_finish_button"
                     android:textColor="@color/focus_text_dark" />
 
             </LinearLayout>

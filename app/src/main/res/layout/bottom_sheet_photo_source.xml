@@ -18,7 +18,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Completion Photo"
+        android:text="@string/photo_source_title"
         android:textColor="@color/focus_text_dark"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Choose how you want to add a photo to your record."
+        android:text="@string/photo_source_subtitle"
         android:textColor="@color/focus_text_secondary"
         android:textSize="13sp" />
 
@@ -46,7 +46,7 @@
         <ImageView
             android:layout_width="22dp"
             android:layout_height="22dp"
-            android:contentDescription="Camera"
+            android:contentDescription="@string/photo_source_camera_desc"
             android:src="@drawable/ic_info"
             app:tint="@color/focus_text_dark" />
 
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Take photo with Camera"
+            android:text="@string/photo_source_camera_label"
             android:textColor="@color/focus_text_dark"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -75,7 +75,7 @@
         <ImageView
             android:layout_width="22dp"
             android:layout_height="22dp"
-            android:contentDescription="Gallery"
+            android:contentDescription="@string/photo_source_gallery_desc"
             android:src="@drawable/ic_journal"
             app:tint="@color/focus_text_dark" />
 
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Choose from Gallery"
+            android:text="@string/photo_source_gallery_label"
             android:textColor="@color/focus_text_dark"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -95,7 +95,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Cancel"
+        android:text="@string/permission_cancel"
         android:textColor="@color/focus_text_dark" />
 
 </LinearLayout>

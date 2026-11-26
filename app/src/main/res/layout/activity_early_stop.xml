@@ -44,7 +44,7 @@
                 <ImageView
                     android:layout_width="110dp"
                     android:layout_height="110dp"
-                    android:contentDescription="Distracted Mascot"
+                    android:contentDescription="@string/early_stop_mascot_desc"
                     android:src="@drawable/ic_trace_distracted_stone" />
 
                 <!-- Question Headline -->
@@ -53,7 +53,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Why are you ending early?"
+                    android:text="@string/early_stop_question_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="A quick check-in helps spot your patterns."
+                    android:text="@string/early_stop_question_subtitle"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="14sp" />
 
@@ -80,7 +80,7 @@
                         android:layout_height="44dp"
                         android:buttonTint="@color/focus_brand_green"
                         android:paddingStart="8dp"
-                        android:text="Finished early"
+                        android:text="@string/early_stop_reason_finished_early"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp" />
 
@@ -91,7 +91,7 @@
                         android:buttonTint="@color/focus_brand_green"
                         android:checked="true"
                         android:paddingStart="8dp"
-                        android:text="Lost focus"
+                        android:text="@string/early_stop_reason_lost_focus"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp" />
 
@@ -101,7 +101,7 @@
                         android:layout_height="44dp"
                         android:buttonTint="@color/focus_brand_green"
                         android:paddingStart="8dp"
-                        android:text="Urgent task"
+                        android:text="@string/early_stop_reason_urgent_task"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp" />
 
@@ -111,7 +111,7 @@
                         android:layout_height="44dp"
                         android:buttonTint="@color/focus_brand_green"
                         android:paddingStart="8dp"
-                        android:text="Schedule changed"
+                        android:text="@string/early_stop_reason_schedule_changed"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp" />
 
@@ -121,7 +121,7 @@
                         android:layout_height="44dp"
                         android:buttonTint="@color/focus_brand_green"
                         android:paddingStart="8dp"
-                        android:text="Other"
+                        android:text="@string/early_stop_reason_other"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp" />
 
@@ -137,7 +137,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Optional note"
+                        android:text="@string/early_stop_optional_note"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -161,7 +161,7 @@
                             android:id="@+id/etNote"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Add a note"
+                            android:hint="@string/early_stop_hint_note"
                             android:inputType="textMultiLine"
                             android:maxLength="300"
                             android:maxLines="3"
@@ -186,7 +186,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Continue Session"
+                        android:text="@string/early_stop_continue_button"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -206,7 +206,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="End Session"
+                        android:text="@string/early_stop_end_button"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />

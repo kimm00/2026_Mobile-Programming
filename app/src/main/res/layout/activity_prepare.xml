@@ -23,7 +23,7 @@
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="Back"
+            android:contentDescription="@string/onboarding_back_desc"
             android:focusable="true"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Prepare Session"
+            android:text="@string/prepare_screen_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -77,7 +77,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Let's set up your focus session!"
+                        android:text="@string/prepare_bubble_headline"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -86,7 +86,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="I'll guide you through it"
+                        android:text="@string/prepare_bubble_subtext"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -95,7 +95,7 @@
                     android:layout_width="180dp"
                     android:layout_height="140dp"
                     android:layout_marginTop="12dp"
-                    android:contentDescription="Mascot"
+                    android:contentDescription="@string/login_mascot_desc"
                     android:src="@drawable/ic_trace_prepare_stone" />
 
                 <!-- Status Badge -->
@@ -112,7 +112,7 @@
                     <ImageView
                         android:layout_width="12dp"
                         android:layout_height="12dp"
-                        android:contentDescription="Info"
+                        android:contentDescription="@string/prepare_info_desc"
                         android:src="@drawable/ic_info"
                         app:tint="@color/focus_text_dark" />
 
@@ -120,7 +120,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="Not started yet"
+                        android:text="@string/prepare_badge_status"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -142,7 +142,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="What are you studying?"
+                    android:text="@string/prepare_subject_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -168,7 +168,7 @@
                         android:layout_height="20dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:contentDescription="Dropdown"
+                        android:contentDescription="@string/reflection_dropdown_desc"
                         android:src="@drawable/ic_chevron_down"
                         app:tint="@color/focus_text_dark" />
                 </RelativeLayout>
@@ -178,7 +178,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="One-line plan"
+                    android:text="@string/prepare_plan_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -200,7 +200,7 @@
                         android:id="@+id/et_plan"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="e.g. Finish Chapter 4"
+                        android:hint="@string/prepare_plan_hint"
                         android:inputType="text"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="15sp" />
@@ -212,7 +212,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="How long do you want to focus?"
+                    android:text="@string/prepare_duration_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -236,7 +236,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="Hours"
+                            android:text="@string/prepare_hours_title"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -246,7 +246,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="Minutes"
+                            android:text="@string/prepare_minutes_title"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -283,7 +283,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Min 1 min"
+                            android:text="@string/prepare_min_duration"
                             android:textColor="@color/focus_text_secondary"
                             android:textSize="12sp" />
 
@@ -293,7 +293,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="end"
-                            android:text="Selected: 0 h 45 min"
+                            android:text="@string/prepare_duration_summary"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -322,7 +322,7 @@
                         <ImageView
                             android:layout_width="22dp"
                             android:layout_height="22dp"
-                            android:contentDescription="List"
+                            android:contentDescription="@string/prepare_list_desc"
                             android:src="@drawable/ic_list_check"
                             app:tint="@color/focus_text_dark" />
 
@@ -336,7 +336,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Allow List"
+                                android:text="@string/prepare_allow_list_title"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -346,7 +346,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="No allowed apps selected"
+                                android:text="@string/prepare_allowed_apps_summary"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -354,7 +354,7 @@
                         <ImageView
                             android:layout_width="18dp"
                             android:layout_height="18dp"
-                            android:contentDescription="Chevron"
+                            android:contentDescription="@string/home_chevron_desc"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="@color/focus_text_dark" />
                     </LinearLayout>
@@ -363,7 +363,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Allowed apps don't count as distractions. FocusTrace never blocks phone usage."
+                        android:text="@string/prepare_allow_list_desc"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
 
@@ -384,7 +384,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Play"
+                        android:contentDescription="@string/prepare_play_desc"
                         android:src="@drawable/ic_play"
                         app:tint="@color/focus_text_dark" />
 
@@ -392,7 +392,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Start Focus Session"
+                        android:text="@string/home_start_button"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -403,7 +403,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="Tracing starts only when you tap Start Focus Session."
+                    android:text="@string/prepare_tracing_notice"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp" />
 

@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="S"
+            android:text="@string/calendar_weekday_sun"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="M"
+            android:text="@string/calendar_weekday_mon"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -82,7 +82,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="T"
+            android:text="@string/calendar_weekday_tue"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -92,7 +92,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="W"
+            android:text="@string/calendar_weekday_wed"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -102,7 +102,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="T"
+            android:text="@string/calendar_weekday_thu"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -112,7 +112,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="F"
+            android:text="@string/calendar_weekday_fri"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -122,7 +122,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="S"
+            android:text="@string/calendar_weekday_sat"
             android:textColor="#8C9985"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -160,7 +160,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="Has sessions"
+                android:text="@string/calendar_legend_has_sessions"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -182,7 +182,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="Today"
+                android:text="@string/calendar_legend_today"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -204,7 +204,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="Selected"
+                android:text="@string/calendar_legend_selected"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="11sp" />
         </LinearLayout>

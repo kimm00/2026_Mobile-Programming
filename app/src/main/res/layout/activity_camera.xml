@@ -22,7 +22,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Close"
+            android:contentDescription="@string/camera_close_desc"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/white" />
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Take Completion Photo"
+            android:text="@string/camera_title"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -42,7 +42,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Flash"
+            android:contentDescription="@string/camera_flash_desc"
             android:padding="6dp"
             android:src="@drawable/ic_sparkles"
             app:tint="@color/white" />
@@ -74,7 +74,7 @@
             android:backgroundTint="#40FFFFFF"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"
-            android:text="Align your study space &amp; notes"
+            android:text="@string/camera_instruction"
             android:textColor="@color/white"
             android:textSize="13sp" />
 
@@ -94,7 +94,7 @@
             <ImageView
                 android:layout_width="16dp"
                 android:layout_height="16dp"
-                android:contentDescription="Stamp Icon"
+                android:contentDescription="@string/camera_stamp_icon_desc"
                 android:src="@drawable/ic_trace_calm_stone" />
 
             <TextView
@@ -102,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="FocusTrace · Biology · 45m"
+                android:text="@string/camera_stamp_default"
                 android:textColor="@color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -152,7 +152,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Flip Camera"
+                android:contentDescription="@string/camera_flip_desc"
                 android:padding="10dp"
                 android:src="@drawable/ic_info"
                 app:tint="@color/white" />

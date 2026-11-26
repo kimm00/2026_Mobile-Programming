@@ -23,7 +23,7 @@
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="Back"
+            android:contentDescription="@string/onboarding_back_desc"
             android:focusable="true"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Session Result"
+            android:text="@string/finish_screen_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -66,7 +66,7 @@
                 <ImageView
                     android:layout_width="200dp"
                     android:layout_height="150dp"
-                    android:contentDescription="Mascot"
+                    android:contentDescription="@string/login_mascot_desc"
                     android:src="@drawable/ic_trace_finish_stone" />
 
                 <TextView
@@ -74,7 +74,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Nice work!"
+                    android:text="@string/finish_hero_heading"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -84,7 +84,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Session completed successfully"
+                    android:text="@string/finish_hero_subtext"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="14sp" />
 
@@ -97,7 +97,7 @@
                     android:background="@drawable/bg_status_badge"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
-                    android:text="Completed"
+                    android:text="@string/finish_status_completed"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -107,7 +107,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Subject: General Study"
+                    android:text="@string/finish_session_meta"
                     android:textColor="@color/focus_text_secondary"
                     android:textSize="12sp" />
 
@@ -124,7 +124,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Session Metrics"
+                    android:text="@string/finish_metrics_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -153,7 +153,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Focus Time"
+                            android:text="@string/finish_metric_focus_label"
                             android:textColor="@color/focus_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -176,7 +176,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Phone Checks"
+                            android:text="@string/finish_metric_checks_label"
                             android:textColor="@color/focus_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -211,7 +211,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Longest Uninterrupted"
+                            android:text="@string/finish_metric_longest_label"
                             android:textColor="@color/focus_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -234,7 +234,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Phone Usage Time"
+                            android:text="@string/finish_metric_phone_use_label"
                             android:textColor="@color/focus_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -254,7 +254,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Focus Timeline"
+                    android:text="@string/finish_timeline_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -275,7 +275,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="Focus"
+                        android:text="@string/finish_timeline_focus_label"
                         android:textColor="@color/focus_text_dark" />
 
                     <View
@@ -288,7 +288,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="Phone"
+                        android:text="@string/finish_timeline_phone_label"
                         android:textColor="@color/focus_text_dark" />
                 </LinearLayout>
 
@@ -353,7 +353,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="What pulled you away"
+                    android:text="@string/finish_distractions_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -379,7 +379,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="One-line Reflection"
+                    android:text="@string/finish_reflection_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -389,7 +389,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="Add a short reflection for your Journal"
+                    android:hint="@string/finish_reflection_hint"
                     app:boxStrokeColor="@color/focus_border_green"
                     app:boxCornerRadiusBottomEnd="12dp"
                     app:boxCornerRadiusBottomStart="12dp"
@@ -413,7 +413,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
                     android:layout_marginTop="8dp"
-                    android:text="Save Reflection"
+                    android:text="@string/finish_save_reflection"
                     android:textColor="@color/focus_text_dark"
                     app:strokeColor="@color/focus_border_green" />
 
@@ -437,7 +437,7 @@
                     <ImageView
                         android:layout_width="18dp"
                         android:layout_height="18dp"
-                        android:contentDescription="Sparkles"
+                        android:contentDescription="@string/finish_sparkles_desc"
                         android:src="@drawable/ic_sparkles"
                         app:tint="@color/focus_text_dark" />
 
@@ -445,7 +445,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Session Summary"
+                        android:text="@string/finish_summary_title"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -456,7 +456,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Generating session summary..."
+                    android:text="@string/finish_summary_generating"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -483,7 +483,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🙆 Stretch mission"
+                        android:text="@string/finish_stretch_title"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -496,7 +496,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:padding="4dp"
-                        android:text="Skip"
+                        android:text="@string/finish_stretch_skip"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -507,7 +507,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Hold your phone and stretch your arms forward 10 times within 60 seconds."
+                    android:text="@string/finish_stretch_desc"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp" />
 
@@ -546,7 +546,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="⏱ Ready to start · counted with the accelerometer"
+                    android:text="@string/finish_stretch_status"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="11sp" />
 
@@ -557,7 +557,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="16dp"
-                    android:text="Start stretching"
+                    android:text="@string/finish_stretch_start"
                     android:textColor="@color/white"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -604,7 +604,7 @@
                     <ImageView
                         android:layout_width="18dp"
                         android:layout_height="18dp"
-                        android:contentDescription="Chevron"
+                        android:contentDescription="@string/home_chevron_desc"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/focus_text_dark" />
                 </LinearLayout>
@@ -623,7 +623,7 @@
                     android:layout_height="200dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_rounded_card"
-                    android:contentDescription="Completion Photo"
+                    android:contentDescription="@string/finish_completion_photo_desc"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
 
@@ -664,7 +664,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Go to Home"
+                    android:text="@string/finish_done_button"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />

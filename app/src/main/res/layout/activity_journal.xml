@@ -21,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Journal"
+            android:text="@string/journal_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -55,7 +55,7 @@
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:contentDescription="Plus"
+                    android:contentDescription="@string/journal_plus_desc"
                     android:src="@drawable/ic_plus"
                     app:tint="@color/focus_text_dark" />
 
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="Write a reflection"
+                    android:text="@string/journal_write_reflection"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -81,7 +81,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Reflections"
+                    android:text="@string/journal_reflections_heading"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -89,7 +89,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Newest first"
+                    android:text="@string/journal_newest_first"
                     android:textColor="@color/focus_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -108,14 +108,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🪨"
+                    android:text="@string/journal_empty_emoji"
                     android:textSize="40sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="No reflections yet"
+                    android:text="@string/journal_empty_title"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -125,7 +125,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="Complete a focus session and write a reflection to see your progress here."
+                    android:text="@string/journal_empty_desc"
                     android:textColor="@color/focus_text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>

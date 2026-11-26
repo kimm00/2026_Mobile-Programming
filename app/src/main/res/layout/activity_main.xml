@@ -22,7 +22,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="FocusTrace"
+            android:text="@string/home_app_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -75,7 +75,7 @@
                     android:id="@+id/tv_greeting"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Good morning"
+                    android:text="@string/home_greeting_default"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -85,7 +85,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Wednesday, October 7, 2026"
+                    android:text="@string/home_date_default"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
 
@@ -104,7 +104,7 @@
                         android:id="@+id/tv_bubble_headline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ready to focus?"
+                        android:text="@string/home_bubble_headline"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -114,7 +114,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Small focus, every day."
+                        android:text="@string/home_bubble_subtext"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -151,7 +151,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Start"
+                        android:contentDescription="@string/home_start_icon_desc"
                         android:src="@drawable/ic_play"
                         app:tint="@color/focus_text_dark" />
 
@@ -159,7 +159,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Start Focus Session"
+                        android:text="@string/home_start_button"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -170,7 +170,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Recommended: 45-min session"
+                    android:text="@string/home_recommended_duration"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="12sp" />
 
@@ -197,7 +197,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Today's Focus"
+                        android:text="@string/home_todays_focus"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -213,7 +213,7 @@
                             android:id="@+id/tv_today_focus_total"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0m"
+                            android:text="@string/home_focus_time_zero"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="36sp"
                             android:textStyle="bold" />
@@ -222,7 +222,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="focused today"
+                            android:text="@string/home_focused_today"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -248,7 +248,7 @@
                                 android:id="@+id/tv_today_check_count"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                android:text="@string/home_count_zero"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="24sp"
                                 android:textStyle="bold" />
@@ -257,7 +257,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Phone checks"
+                                android:text="@string/home_phone_checks"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -278,7 +278,7 @@
                                 android:id="@+id/tv_today_longest_focus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 min"
+                                android:text="@string/home_longest_focus_zero"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="24sp"
                                 android:textStyle="bold" />
@@ -287,7 +287,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Longest uninterrupted"
+                                android:text="@string/home_longest_interrupted"
                                 android:textColor="@color/focus_text_dark"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -316,7 +316,7 @@
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:contentDescription="AI Sparkles"
+                            android:contentDescription="@string/home_ai_sparkles_desc"
                             android:src="@drawable/ic_sparkles"
                             app:tint="@color/focus_text_dark" />
 
@@ -325,7 +325,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="AI Focus Insight"
+                            android:text="@string/home_ai_insight_title"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -333,7 +333,7 @@
                         <ImageView
                             android:layout_width="18dp"
                             android:layout_height="18dp"
-                            android:contentDescription="Chevron"
+                            android:contentDescription="@string/home_chevron_desc"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="@color/focus_text_dark" />
                     </LinearLayout>
@@ -343,7 +343,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Set a single clear goal before launching each session."
+                        android:text="@string/home_ai_default_recommendation"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -353,7 +353,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Based on your recent study patterns."
+                        android:text="@string/home_ai_default_supporting"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="13sp" />
 
@@ -367,7 +367,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="View Focus Insight"
+                            android:text="@string/home_view_ai_insight"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -376,7 +376,7 @@
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:layout_marginStart="4dp"
-                            android:contentDescription="Chevron"
+                            android:contentDescription="@string/home_chevron_desc"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="@color/focus_text_dark" />
                     </LinearLayout>
@@ -401,7 +401,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Weekly progress"
+                            android:text="@string/home_weekly_progress"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -413,7 +413,7 @@
                             android:background="@drawable/bg_status_badge"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:text="0h 0m"
+                            android:text="@string/home_weekly_zero"
                             android:textColor="@color/focus_text_dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -431,7 +431,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Recent 7 days · focus minutes per day"
+                        android:text="@string/home_weekly_subtext"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp" />
                 </LinearLayout>

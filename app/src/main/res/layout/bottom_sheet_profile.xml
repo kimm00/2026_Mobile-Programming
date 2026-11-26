@@ -30,7 +30,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_profile_avatar"
             android:gravity="center"
-            android:text="M"
+            android:text="@string/profile_avatar_default"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
                 android:id="@+id/tv_profile_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="User Profile"
+                android:text="@string/profile_name_default"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -56,7 +56,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="user@example.com"
+                android:text="@string/profile_email_default"
                 android:textColor="@color/focus_text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -89,7 +89,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Permissions"
+                android:text="@string/profile_permissions_title"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -98,7 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Usage access, notifications, camera"
+                android:text="@string/profile_permissions_subtitle"
                 android:textColor="@color/focus_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -106,7 +106,7 @@
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:contentDescription="Chevron"
+            android:contentDescription="@string/profile_chevron_desc"
             android:src="@drawable/ic_chevron_right"
             app:tint="@color/focus_text_dark" />
     </LinearLayout>
@@ -180,7 +180,7 @@
             android:id="@+id/tv_sign_out_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sign out"
+            android:text="@string/profile_sign_out"
             android:textColor="@color/focus_text_dark"
             android:textSize="16sp"
             android:textStyle="bold" />

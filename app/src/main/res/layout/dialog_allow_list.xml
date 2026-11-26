@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Allowed apps"
+        android:text="@string/allow_list_title"
         android:textColor="@color/focus_text_dark"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Apps you need for studying. They are recorded but not counted as distractions."
+        android:text="@string/allow_list_desc"
         android:textColor="@color/focus_text_secondary"
         android:textSize="13sp" />
 
@@ -45,7 +45,7 @@
             android:focusable="true"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:text="Cancel"
+            android:text="@string/permission_cancel"
             android:textColor="@color/focus_text_dark"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -60,7 +60,7 @@
             android:focusable="true"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:text="OK"
+            android:text="@string/allow_list_ok"
             android:textColor="@color/focus_brand_green"
             android:textSize="14sp"
             android:textStyle="bold" />

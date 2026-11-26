@@ -22,7 +22,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/onboarding_back_desc"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/focus_text_dark" />
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Permission Setup"
+            android:text="@string/onboarding_title"
             android:textColor="@color/focus_text_dark"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -63,7 +63,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="A few things before you focus"
+                    android:text="@string/onboarding_step_subtitle"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
 
@@ -71,7 +71,7 @@
                     android:id="@+id/tv_progress_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0 of 3 completed"
+                    android:text="@string/onboarding_progress_count"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -112,7 +112,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Make room for focus."
+                android:text="@string/onboarding_headline"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -121,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="These permissions help FocusTrace trace your sessions. You're always in control."
+                android:text="@string/onboarding_description"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="13sp" />
 
@@ -143,7 +143,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:contentDescription="Usage Access"
+                        android:contentDescription="@string/onboarding_usage_desc"
                         android:src="@drawable/ic_chart"
                         app:tint="@color/focus_text_dark" />
 
@@ -151,7 +151,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Usage access"
+                        android:text="@string/onboarding_usage_title"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -163,7 +163,7 @@
                         android:background="@drawable/bg_status_badge"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="Required"
+                        android:text="@string/onboarding_badge_required"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="11sp" />
 
@@ -173,7 +173,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="Needs Setup"
+                        android:text="@string/onboarding_status_needs_setup"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -183,7 +183,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="To see which apps you open during a focus session."
+                    android:text="@string/onboarding_usage_desc_text"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
 
@@ -197,7 +197,7 @@
                     <ImageView
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:contentDescription="Shield"
+                        android:contentDescription="@string/onboarding_shield_desc"
                         android:src="@drawable/ic_shield_check"
                         app:tint="@color/focus_text_dark" />
 
@@ -205,7 +205,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="App names never leave your phone."
+                        android:text="@string/onboarding_privacy_text"
                         android:textColor="@color/focus_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -216,7 +216,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Open Settings"
+                    android:text="@string/onboarding_open_settings"
                     android:textColor="@color/focus_text_dark"
                     app:strokeColor="@color/focus_border_green" />
             </LinearLayout>
@@ -239,7 +239,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:contentDescription="Notifications"
+                        android:contentDescription="@string/onboarding_notifications_desc"
                         android:src="@drawable/ic_bell"
                         app:tint="@color/focus_text_dark" />
 
@@ -247,7 +247,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Notifications"
+                        android:text="@string/onboarding_notifications_title"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -259,7 +259,7 @@
                         android:background="@drawable/bg_status_badge"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="Required"
+                        android:text="@string/onboarding_badge_required"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="11sp" />
 
@@ -269,7 +269,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="Needs Setup"
+                        android:text="@string/onboarding_status_needs_setup"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -279,7 +279,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="To show your remaining focus time in the notification bar."
+                    android:text="@string/onboarding_notifications_desc_text"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
 
@@ -289,7 +289,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Allow"
+                    android:text="@string/onboarding_allow"
                     android:textColor="@color/focus_text_dark"
                     app:strokeColor="@color/focus_border_green" />
             </LinearLayout>
@@ -312,7 +312,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:contentDescription="Battery optimization"
+                        android:contentDescription="@string/onboarding_battery_desc"
                         android:src="@drawable/ic_battery"
                         app:tint="@color/focus_text_dark" />
 
@@ -320,7 +320,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Battery optimization"
+                        android:text="@string/onboarding_battery_title"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -332,7 +332,7 @@
                         android:background="@drawable/bg_status_badge"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="Recommended"
+                        android:text="@string/onboarding_badge_recommended"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="11sp" />
 
@@ -342,7 +342,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="Needs Setup"
+                        android:text="@string/onboarding_status_needs_setup"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -352,7 +352,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="So your session keeps running in the background."
+                    android:text="@string/onboarding_battery_desc_text"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="13sp" />
 
@@ -362,7 +362,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Open Settings"
+                    android:text="@string/onboarding_open_settings"
                     android:textColor="@color/focus_text_dark"
                     app:strokeColor="@color/focus_border_green" />
 
@@ -372,7 +372,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Set up later"
+                    android:text="@string/onboarding_set_up_later"
                     android:textColor="@color/focus_text_dark" />
             </LinearLayout>
 
@@ -391,7 +391,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Continue"
+                    android:text="@string/onboarding_continue"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -402,7 +402,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Allow usage access and notifications to continue. Both are required."
+                android:text="@string/onboarding_footer_notice"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="12sp" />
 

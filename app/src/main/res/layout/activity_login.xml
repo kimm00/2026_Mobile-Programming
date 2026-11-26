@@ -28,7 +28,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FocusTrace"
+                android:text="@string/login_title"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="32sp"
                 android:textStyle="bold" />
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="See when your focus breaks."
+                android:text="@string/login_subtitle"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="16sp" />
 
@@ -46,14 +46,14 @@
                 android:layout_width="220dp"
                 android:layout_height="170dp"
                 android:layout_marginTop="16dp"
-                android:contentDescription="Mascot"
+                android:contentDescription="@string/login_mascot_desc"
                 android:src="@drawable/ic_trace_calm_stone" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Small focus, every day."
+                android:text="@string/login_mascot_subtext"
                 android:textColor="@color/focus_text_dark"
                 android:textSize="13sp" />
 
@@ -64,7 +64,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="개발용: 홈으로 이동 (인증 건너뛰기)"
+                android:text="@string/login_debug_go_home"
                 android:textColor="@color/focus_text_dark"
                 app:strokeColor="@color/focus_border_green" />
 
@@ -82,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="Create your account"
+                    android:text="@string/login_create_account"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -92,7 +92,7 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Email"
+                    android:hint="@string/login_hint_email"
                     app:boxStrokeColor="@color/focus_border_green">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -108,7 +108,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="Password"
+                    android:hint="@string/login_hint_password"
                     app:boxStrokeColor="@color/focus_border_green">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -124,7 +124,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="Confirm Password"
+                    android:hint="@string/login_hint_confirm_password"
                     app:boxStrokeColor="@color/focus_border_green">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -139,7 +139,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="At least 8 characters."
+                    android:text="@string/login_password_hint"
                     android:textColor="@color/focus_text_secondary"
                     android:textSize="12sp" />
 
@@ -166,14 +166,14 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Google"
+                        android:contentDescription="@string/login_google_desc"
                         android:src="@drawable/ic_google" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Continue with Google"
+                        android:text="@string/login_continue_google"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -194,7 +194,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:contentDescription="Email"
+                        android:contentDescription="@string/login_email_icon_desc"
                         android:src="@drawable/ic_email"
                         app:tint="@color/focus_text_dark" />
 
@@ -203,7 +203,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Sign in with email"
+                        android:text="@string/login_signin_email"
                         android:textColor="@color/focus_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -218,7 +218,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="Already have an account? Sign in"
+                    android:text="@string/login_toggle_auth"
                     android:textColor="@color/focus_text_dark"
                     android:textSize="14sp"
                     android:visibility="gone" />
@@ -230,7 +230,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Permission Setup (Onboarding)"
+                    android:text="@string/login_go_onboarding"
                     android:textColor="@color/focus_text_dark" />
 
             </LinearLayout>
@@ -240,7 +240,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="By signing in, you agree to FocusTrace Terms and Privacy Policy."
+                android:text="@string/login_terms"
                 android:textColor="@color/focus_text_secondary"
                 android:textSize="11sp" />
 
