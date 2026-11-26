@@ -31,7 +31,7 @@ class AiInsightService(
 
         if (!AiInsightEngine.isDataSufficient(input) && !forceFallback) {
             return AiInsightResult(
-                recommendedDurationMinutes = 25,
+                recommendedDurationMinutes = 40,
                 insights = emptyList(),
                 source = "INSUFFICIENT_DATA",
                 statusMessage = "Insufficient focus data",

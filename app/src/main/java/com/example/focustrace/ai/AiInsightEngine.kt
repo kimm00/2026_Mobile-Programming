@@ -187,8 +187,8 @@ object AiInsightEngine {
 
         val (recommendedMinutes, insights) = when {
             totalSessions == 0 || totalFocusMins < MIN_REQUIRED_FOCUS_MINUTES -> {
-                25 to listOf(
-                    "Focus data is limited. Start with standard 25-minute sessions to build consistency.",
+                40 to listOf(
+                    "Focus data is limited. Start with standard 40-minute sessions to build consistency.",
                     "Set a single clear goal before launching each focus block.",
                     "Keep your phone in another room or face-down during early sessions."
                 )
@@ -201,8 +201,8 @@ object AiInsightEngine {
                 )
             }
             completionRate < 0.5 || checksPerHour > 5.0 -> {
-                25 to listOf(
-                    "Frequent phone checks ($totalChecks checks across recent weeks). Try 25-minute Pomodoro intervals.",
+                40 to listOf(
+                    "Frequent phone checks ($totalChecks checks across recent weeks). Try 40-minute focus intervals.",
                     "Review Early Stop notes to eliminate primary distraction triggers.",
                     "Use the study allow-list to maintain focus on required learning tools."
                 )
