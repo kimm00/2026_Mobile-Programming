@@ -95,7 +95,11 @@ class ReportCalculator(
         val dailyStats = calculateDailyStats(finishedSessions, startLocalDate, endLocalDate)
 
         // 5. Weekly breakdown
-        val weeklyStats = calculateWeeklyStats(dailyStats)
+        val weeklyStats = when (periodType) {
+            PeriodType.MONTH -> calculateMonthlyWeeklyStats(dailyStats)
+            PeriodType.WEEK -> calculateWeeklyStats(dailyStats)
+            PeriodType.DAY -> emptyList()
+        }
 
         // 6. Hourly phone usage breakdown (0..23)
         val hourlyPhoneUsage = calculateHourlyPhoneUsage(periodAppUsages)
@@ -216,7 +220,32 @@ class ReportCalculator(
             weekBins.add(currentBin)
         }
 
+        if (weekBins.size > 5) {
+            val overflowBins = weekBins.subList(5, weekBins.size).toList()
+            val overflowElements = overflowBins.flatten()
+            weekBins[4].addAll(overflowElements)
+            while (weekBins.size > 5) {
+                weekBins.removeAt(5)
+            }
+        }
+
         return weekBins.mapIndexed { index, bin ->
+            val start = bin.first().date
+            val end = bin.last().date
+            val totalFocus = bin.sumOf { it.focusMs }
+            WeeklyFocusStat(
+                weekLabel = "Week ${index + 1}",
+                startDate = start,
+                endDate = end,
+                focusMs = totalFocus
+            )
+        }
+    }
+
+    fun calculateMonthlyWeeklyStats(dailyStats: List<DailyFocusStat>): List<WeeklyFocusStat> {
+        if (dailyStats.isEmpty()) return emptyList()
+
+        return dailyStats.chunked(7).mapIndexed { index, bin ->
             val start = bin.first().date
             val end = bin.last().date
             val totalFocus = bin.sumOf { it.focusMs }
