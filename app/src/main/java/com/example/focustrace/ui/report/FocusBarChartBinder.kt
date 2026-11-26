@@ -1,6 +1,7 @@
 package com.example.focustrace.ui.report
 
 import android.graphics.Color
+import com.example.focustrace.R
 import com.example.focustrace.data.model.DailyFocusStat
 import com.example.focustrace.data.model.HourlyPhoneUsageStat
 import com.example.focustrace.data.model.WeeklyFocusStat
@@ -12,6 +13,7 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -43,10 +45,22 @@ object FocusBarChartBinder {
             entries.add(BarEntry(index.toFloat(), minutes))
 
             val dayOfWeekStr = stat.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
-            labels.add("${stat.date.monthValue}/${stat.date.dayOfMonth} $dayOfWeekStr")
+            labels.add(dayOfWeekStr)
         }
 
-        renderBarChart(chart, entries, labels)
+        val tooltipProvider: (Float) -> Pair<String, String> = { x ->
+            val idx = x.toInt()
+            if (idx in dailyStats.indices) {
+                val stat = dailyStats[idx]
+                val dateStr = stat.date.format(DateTimeFormatter.ofPattern("MMM d, EEE", Locale.ENGLISH))
+                val durationStr = TimeFormatter.formatDuration(stat.focusMs)
+                Pair(dateStr, durationStr)
+            } else {
+                Pair("", "")
+            }
+        }
+
+        renderBarChart(chart, entries, labels, tooltipProvider)
     }
 
     /**
@@ -67,7 +81,20 @@ object FocusBarChartBinder {
             labels.add(stat.weekLabel)
         }
 
-        renderBarChart(chart, entries, labels)
+        val tooltipProvider: (Float) -> Pair<String, String> = { x ->
+            val idx = x.toInt()
+            if (idx in weeklyStats.indices) {
+                val stat = weeklyStats[idx]
+                val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
+                val dateStr = "${stat.startDate.format(formatter)} – ${stat.endDate.format(formatter)}"
+                val durationStr = TimeFormatter.formatDuration(stat.focusMs)
+                Pair(dateStr, durationStr)
+            } else {
+                Pair("", "")
+            }
+        }
+
+        renderBarChart(chart, entries, labels, tooltipProvider)
     }
 
     /**
@@ -165,7 +192,12 @@ object FocusBarChartBinder {
         }
     }
 
-    private fun renderBarChart(chart: BarChart, entries: List<BarEntry>, labels: List<String>) {
+    private fun renderBarChart(
+        chart: BarChart,
+        entries: List<BarEntry>,
+        labels: List<String>,
+        tooltipProvider: ((Float) -> Pair<String, String>)? = null
+    ) {
         val dataSet = BarDataSet(entries, "Focus Time").apply {
             color = Color.parseColor(GREEN_PRIMARY)
             valueTextColor = Color.parseColor(GREEN_DARK)
@@ -188,6 +220,11 @@ object FocusBarChartBinder {
             legend.isEnabled = false
             setDrawGridBackground(false)
             setFitBars(true)
+            isHighlightPerTapEnabled = true
+
+            if (tooltipProvider != null) {
+                marker = FocusMarkerView(context, R.layout.layout_chart_marker, tooltipProvider)
+            }
 
             // Configure X-Axis
             xAxis.apply {

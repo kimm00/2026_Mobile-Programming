@@ -116,7 +116,7 @@ class ReportCalculatorTest {
     }
 
     @Test
-    fun testMonthReport_CalculatesCorrectMetricsAnd6CalendarWeeks() {
+    fun testMonthReport_CalculatesCorrectMetricsAndFixed7DayIntervalsForMarch2026() {
         // March 2026: 2026-03-01 00:00 to 2026-04-01 00:00 (31 days)
         val monthStart = ZonedDateTime.of(2026, 3, 1, 0, 0, 0, 0, SampleData.TEST_ZONE_ID).toInstant().toEpochMilli()
         val monthEnd = ZonedDateTime.of(2026, 4, 1, 0, 0, 0, 0, SampleData.TEST_ZONE_ID).toInstant().toEpochMilli()
@@ -134,19 +134,23 @@ class ReportCalculatorTest {
         assertEquals(7, summary.totalFinishedSessionCount)
         assertEquals(4, summary.completedSessionCount)
 
-        // March 1, 2026 is Sunday -> 6 calendar week bins
-        assertEquals(6, report.weeklyStats.size)
+        // March 2026 (31 days): fixed 7-day intervals (1-7, 8-14, 15-21, 22-28, 29-31) -> 5 intervals
+        assertEquals(5, report.weeklyStats.size)
         assertEquals("Week 1", report.weeklyStats[0].weekLabel)
         assertEquals(LocalDate.of(2026, 3, 1), report.weeklyStats[0].startDate)
-        assertEquals(LocalDate.of(2026, 3, 1), report.weeklyStats[0].endDate)
+        assertEquals(LocalDate.of(2026, 3, 7), report.weeklyStats[0].endDate)
 
         assertEquals("Week 2", report.weeklyStats[1].weekLabel)
-        assertEquals(LocalDate.of(2026, 3, 2), report.weeklyStats[1].startDate)
-        assertEquals(LocalDate.of(2026, 3, 8), report.weeklyStats[1].endDate)
+        assertEquals(LocalDate.of(2026, 3, 8), report.weeklyStats[1].startDate)
+        assertEquals(LocalDate.of(2026, 3, 14), report.weeklyStats[1].endDate)
 
-        assertEquals("Week 6", report.weeklyStats[5].weekLabel)
-        assertEquals(LocalDate.of(2026, 3, 30), report.weeklyStats[5].startDate)
-        assertEquals(LocalDate.of(2026, 3, 31), report.weeklyStats[5].endDate)
+        assertEquals("Week 5", report.weeklyStats[4].weekLabel)
+        assertEquals(LocalDate.of(2026, 3, 29), report.weeklyStats[4].startDate)
+        assertEquals(LocalDate.of(2026, 3, 31), report.weeklyStats[4].endDate)
+
+        // Sum of weekly focus times equals total monthly focus time
+        val sumWeeklyFocus = report.weeklyStats.sumOf { it.focusMs }
+        assertEquals(summary.totalFocusMs, sumWeeklyFocus)
 
         // Early stop reasons: TIRED (1), INTERRUPTED (1), DISTRACTED (1)
         assertEquals(3, report.earlyStopReasons.size)
@@ -207,11 +211,11 @@ class ReportCalculatorTest {
     }
 
     @Test
-    fun testCalendarWeeks_Spans4WeeksForFebruary2021() {
+    fun testMonthlyWeeklyStats_February28Days_4Intervals() {
         val days = (1..28).map { day ->
             DailyFocusStat(date = LocalDate.of(2021, 2, day), focusMs = 60 * 60 * 1000L, checkCount = 1)
         }
-        val weeklyStats = calculator.calculateWeeklyStats(days)
+        val weeklyStats = calculator.calculateMonthlyWeeklyStats(days)
 
         assertEquals(4, weeklyStats.size)
         assertEquals(LocalDate.of(2021, 2, 1), weeklyStats[0].startDate)
@@ -221,17 +225,45 @@ class ReportCalculatorTest {
     }
 
     @Test
-    fun testCalendarWeeks_Spans5WeeksForMay2026() {
+    fun testMonthlyWeeklyStats_FebruaryLeap29Days_5Intervals() {
+        val days = (1..29).map { day ->
+            DailyFocusStat(date = LocalDate.of(2024, 2, day), focusMs = 60 * 60 * 1000L, checkCount = 1)
+        }
+        val weeklyStats = calculator.calculateMonthlyWeeklyStats(days)
+
+        assertEquals(5, weeklyStats.size)
+        assertEquals(LocalDate.of(2024, 2, 29), weeklyStats[4].startDate)
+        assertEquals(LocalDate.of(2024, 2, 29), weeklyStats[4].endDate)
+    }
+
+    @Test
+    fun testMonthlyWeeklyStats_30DayMonth_5Intervals() {
+        val days = (1..30).map { day ->
+            DailyFocusStat(date = LocalDate.of(2026, 4, day), focusMs = 60 * 60 * 1000L, checkCount = 1)
+        }
+        val weeklyStats = calculator.calculateMonthlyWeeklyStats(days)
+
+        assertEquals(5, weeklyStats.size)
+        assertEquals(LocalDate.of(2026, 4, 29), weeklyStats[4].startDate)
+        assertEquals(LocalDate.of(2026, 4, 30), weeklyStats[4].endDate)
+    }
+
+    @Test
+    fun testMonthlyWeeklyStats_31DayMonth_5Intervals() {
         val days = (1..31).map { day ->
             DailyFocusStat(date = LocalDate.of(2026, 5, day), focusMs = 60 * 60 * 1000L, checkCount = 1)
         }
-        val weeklyStats = calculator.calculateWeeklyStats(days)
+        val weeklyStats = calculator.calculateMonthlyWeeklyStats(days)
 
         assertEquals(5, weeklyStats.size)
-        assertEquals(LocalDate.of(2026, 5, 1), weeklyStats[0].startDate)
-        assertEquals(LocalDate.of(2026, 5, 3), weeklyStats[0].endDate)
-        assertEquals(LocalDate.of(2026, 5, 25), weeklyStats[4].startDate)
+        assertEquals(LocalDate.of(2026, 5, 29), weeklyStats[4].startDate)
         assertEquals(LocalDate.of(2026, 5, 31), weeklyStats[4].endDate)
+    }
+
+    @Test
+    fun testMonthlyWeeklyStats_EmptyInput_HandlesSafely() {
+        val weeklyStats = calculator.calculateMonthlyWeeklyStats(emptyList())
+        assertTrue(weeklyStats.isEmpty())
     }
 
     @Test
