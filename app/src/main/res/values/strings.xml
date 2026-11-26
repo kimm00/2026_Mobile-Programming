@@ -52,7 +52,7 @@
     <string name="stone_grow_celebration">Your stone grew!</string>
 
     <!-- F-08 Completion Photo -->
-    <string name="photo_card_title">Completion Photo</string>
+    <string name="photo_card_title">📸 Completion Photo</string>
     <string name="photo_card_desc">Add a photo of your study space to complete your session record.</string>
     <string name="photo_card_status_empty">Tap to add completion photo.</string>
     <string name="photo_card_status_saved">Completion photo saved.</string>
@@ -61,6 +61,10 @@
     <string name="photo_source_gallery">Choose from gallery</string>
     <string name="share_photo_button">Share Photo</string>
     <string name="share_photo_text">I focused for %d min on %s with FocusTrace</string>
+    <string name="photo_button_add">Add photo</string>
+    <string name="photo_button_change">Change photo</string>
+    <string name="photo_button_skipped">Skipped</string>
+    <string name="photo_status_skipped">⏭ SKIPPED</string>
 
     <!-- F-10 Widget -->
     <string name="widget_title">FocusTrace</string>
@@ -154,6 +158,8 @@
     <string name="profile_permissions_title">Permissions</string>
     <string name="profile_permissions_subtitle">Usage access, notifications, camera</string>
     <string name="profile_chevron_desc">Chevron</string>
+    <string name="profile_load_demo_data">Load demo data</string>
+    <string name="profile_clear_demo_data">Clear demo data</string>
     <string name="profile_sign_out">Sign out</string>
 
     <!-- Journal Screen -->

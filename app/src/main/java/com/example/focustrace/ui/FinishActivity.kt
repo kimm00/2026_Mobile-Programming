@@ -61,6 +61,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         private const val FORCE_SENSOR_UNAVAILABLE_FOR_TEST = false
         private const val KEY_MISSION_FINISHED = "key_mission_finished"
         private const val KEY_CHOSEN_SKIP = "key_chosen_skip"
+        private const val KEY_CHOSEN_PHOTO_SKIP = "key_chosen_photo_skip"
         private const val KEY_SHOWN_BACKUP_STATE = "key_shown_backup_state"
     }
 
@@ -73,6 +74,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     private var currentSession: SessionEntity? = null
     private var missionFinishedOrExited = false
     private var hasChosenSkip = false
+    private var hasChosenPhotoSkip = false
     private var shownBackupState: String? = null
     private lateinit var backPressedCallback: OnBackPressedCallback
 
@@ -115,10 +117,15 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
-            val photoUriStr = result.data?.getStringExtra("photo_uri")
-            if (photoUriStr != null) {
-                val uri = Uri.parse(photoUriStr)
-                saveAndDisplayPhoto(uri)
+            val skipped = result.data?.getBooleanExtra("photo_skipped", false) == true
+            if (skipped) {
+                savePhotoSkip()
+            } else {
+                val photoUriStr = result.data?.getStringExtra("photo_uri")
+                if (photoUriStr != null) {
+                    val uri = Uri.parse(photoUriStr)
+                    saveAndDisplayPhoto(uri)
+                }
             }
         }
     }
@@ -128,7 +135,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     ) { uri ->
         if (uri != null) {
             lifecycleScope.launch {
-                val copiedUri = copyGalleryUriToAppStorage(uri, targetSessionId)
+                val copiedUri = copyAndStampGalleryUriToAppStorage(uri, targetSessionId)
                 if (copiedUri != null) {
                     saveAndDisplayPhoto(copiedUri)
                 } else {
@@ -164,7 +171,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             .show()
     }
 
-    private suspend fun copyGalleryUriToAppStorage(sourceUri: Uri, sessionId: Long): Uri? = withContext(Dispatchers.IO) {
+    private suspend fun copyAndStampGalleryUriToAppStorage(sourceUri: Uri, sessionId: Long): Uri? = withContext(Dispatchers.IO) {
         try {
             val photoDir = File(filesDir, "photos")
             if (!photoDir.exists()) photoDir.mkdirs()
@@ -174,9 +181,31 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     input.copyTo(output)
                 }
             }
+            val session = currentSession
+            val focusMins = (session?.focusMs ?: 0L) / 60_000L
+            val subject = session?.subject ?: "Study"
+            val stampText = "FocusTrace · $subject · ${focusMins}m"
+            stampAndNormalizePhotoFile(this@FinishActivity, photoFile, stampText)
             Uri.fromFile(photoFile)
         } catch (e: Exception) {
             null
+        }
+    }
+
+    private fun savePhotoSkip() {
+        hasChosenPhotoSkip = true
+        val sessionId = targetSessionId
+        if (sessionId > 0L) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    repository.savePhoto(sessionId, "SKIPPED")
+                }
+                updatePhotoUi("SKIPPED")
+                updateBackAndNavigationState()
+            }
+        } else {
+            updatePhotoUi("SKIPPED")
+            updateBackAndNavigationState()
         }
     }
 
@@ -187,8 +216,38 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             withContext(Dispatchers.IO) {
                 repository.savePhoto(sessionId, uri.toString())
             }
-            displayPhoto(uri)
+            updatePhotoUi(uri.toString())
         }
+    }
+
+    private fun updatePhotoUi(photoUri: String?) {
+        when {
+            photoUri == "SKIPPED" || hasChosenPhotoSkip -> {
+                binding.tvSkipPhoto.visibility = View.GONE
+                binding.ivCompletionPhoto.visibility = View.GONE
+                binding.btnSharePhoto.visibility = View.GONE
+                binding.tvPhotoStatusNote.text = getString(R.string.photo_status_skipped)
+                binding.btnAddPhoto.text = getString(R.string.photo_button_skipped)
+                binding.btnAddPhoto.isEnabled = false
+            }
+            !photoUri.isNullOrEmpty() -> {
+                binding.tvSkipPhoto.visibility = View.GONE
+                binding.tvPhotoStatusNote.text = getString(R.string.photo_card_status_saved)
+                binding.btnAddPhoto.text = getString(R.string.photo_button_change)
+                binding.btnAddPhoto.isEnabled = true
+                displayPhoto(Uri.parse(photoUri))
+            }
+            else -> {
+                binding.tvSkipPhoto.visibility = View.VISIBLE
+                binding.tvSkipPhoto.isEnabled = true
+                binding.ivCompletionPhoto.visibility = View.GONE
+                binding.btnSharePhoto.visibility = View.GONE
+                binding.tvPhotoStatusNote.text = ""
+                binding.btnAddPhoto.text = getString(R.string.photo_button_add)
+                binding.btnAddPhoto.isEnabled = true
+            }
+        }
+        updateBackAndNavigationState()
     }
 
     private fun displayPhoto(uri: Uri) {
@@ -290,6 +349,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         if (savedInstanceState != null) {
             missionFinishedOrExited = savedInstanceState.getBoolean(KEY_MISSION_FINISHED, false)
             hasChosenSkip = savedInstanceState.getBoolean(KEY_CHOSEN_SKIP, false)
+            hasChosenPhotoSkip = savedInstanceState.getBoolean(KEY_CHOSEN_PHOTO_SKIP, false)
             shownBackupState = savedInstanceState.getString(KEY_SHOWN_BACKUP_STATE)
         }
 
@@ -299,7 +359,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
                 } else {
-                    Toast.makeText(this@FinishActivity, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
+                    showNavigationBlockedMessage()
                 }
             }
         }
@@ -322,6 +382,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_MISSION_FINISHED, missionFinishedOrExited)
         outState.putBoolean(KEY_CHOSEN_SKIP, hasChosenSkip)
+        outState.putBoolean(KEY_CHOSEN_PHOTO_SKIP, hasChosenPhotoSkip)
         outState.putString(KEY_SHOWN_BACKUP_STATE, shownBackupState)
     }
 
@@ -360,7 +421,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             if (isNavigationAllowed()) {
                 finish()
             } else {
-                Toast.makeText(this, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
+                showNavigationBlockedMessage()
             }
         }
 
@@ -430,8 +491,12 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             }
         }
 
-        binding.btnPhotoCard.setOnClickListener {
+        binding.btnAddPhoto.setOnClickListener {
             showPhotoSourceSheet()
+        }
+
+        binding.tvSkipPhoto.setOnClickListener {
+            savePhotoSkip()
         }
 
         binding.btnSharePhoto.setOnClickListener {
@@ -465,7 +530,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 startActivity(intent)
                 finish()
             } else {
-                Toast.makeText(this, "Please complete or skip the stretching mission first.", Toast.LENGTH_SHORT).show()
+                showNavigationBlockedMessage()
             }
         }
     }
@@ -567,9 +632,10 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             binding.etReflection.setText(session.stopMemo)
         }
 
-        if (!session.photoUri.isNullOrEmpty()) {
-            displayPhoto(Uri.parse(session.photoUri))
+        if (session.photoUri == "SKIPPED") {
+            hasChosenPhotoSkip = true
         }
+        updatePhotoUi(session.photoUri)
 
         // Timeline Summary
         bindTimeline(session, usages)
@@ -1235,11 +1301,33 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    private fun isNavigationAllowed(): Boolean {
+    private fun isPhotoDecided(): Boolean {
+        if (hasChosenPhotoSkip) return true
+        val uri = currentSession?.photoUri
+        return !uri.isNullOrEmpty()
+    }
+
+    private fun isStretchDecided(): Boolean {
         if (binding.cardStretchMission.visibility != View.VISIBLE) {
             return true
         }
         return missionFinishedOrExited || hasChosenSkip
+    }
+
+    private fun isNavigationAllowed(): Boolean {
+        return isStretchDecided() && isPhotoDecided()
+    }
+
+    private fun showNavigationBlockedMessage() {
+        val stretchNeeded = !isStretchDecided()
+        val photoNeeded = !isPhotoDecided()
+        val msg = when {
+            stretchNeeded && photoNeeded -> "Complete or skip stretching, and add a photo or skip it first."
+            stretchNeeded -> "Please complete or skip the stretching mission first."
+            photoNeeded -> "Add a photo or skip it first."
+            else -> "Please complete all requirements first."
+        }
+        Snackbar.make(binding.root, msg, Snackbar.LENGTH_SHORT).show()
     }
 
     private fun updateBackAndNavigationState() {

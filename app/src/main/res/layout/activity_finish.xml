@@ -568,13 +568,11 @@
 
             <!-- Card 6: F-08 Completion Photo Verification Flow Card -->
             <LinearLayout
-                android:id="@+id/btn_photo_card"
+                android:id="@+id/card_photo_verification"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_rounded_card_white"
-                android:clickable="true"
-                android:focusable="true"
+                android:background="@drawable/bg_rounded_card"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -584,38 +582,36 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="@string/photo_card_title"
-                        android:src="@drawable/ic_info"
-                        app:tint="@color/focus_text_dark" />
-
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:text="@string/photo_card_title"
                         android:textColor="@color/focus_text_dark"
-                        android:textSize="16sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/home_chevron_desc"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="@color/focus_text_dark" />
+                    <TextView
+                        android:id="@+id/tv_skip_photo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="4dp"
+                        android:text="@string/finish_stretch_skip"
+                        android:textColor="@color/focus_text_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/photo_card_desc"
-                    android:textColor="@color/focus_text_secondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/focus_text_dark"
+                    android:textSize="12sp" />
 
                 <ImageView
                     android:id="@+id/iv_completion_photo"
@@ -631,11 +627,9 @@
                     android:id="@+id/tv_photo_status_note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/photo_card_status_empty"
+                    android:layout_marginTop="8dp"
                     android:textColor="@color/focus_text_dark"
-                    android:textSize="12sp"
-                    android:textStyle="italic" />
+                    android:textSize="11sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_share_photo"
@@ -647,6 +641,20 @@
                     android:textColor="@color/focus_text_dark"
                     android:visibility="gone"
                     app:strokeColor="@color/focus_border_green" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_add_photo"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/photo_button_add"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/focus_brand_green"
+                    app:cornerRadius="12dp" />
+
             </LinearLayout>
 
             <!-- Complete Action Button -->

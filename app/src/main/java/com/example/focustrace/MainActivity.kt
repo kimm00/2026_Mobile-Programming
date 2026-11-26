@@ -3,6 +3,7 @@ package com.example.focustrace
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -350,6 +351,40 @@ class MainActivity : AppCompatActivity() {
         sheetBinding.btnProfilePermissions.setOnClickListener {
             dialog.dismiss()
             startActivity(Intent(this, UsagePermissionActivity::class.java))
+        }
+
+        val showDebug = com.example.focustrace.BuildConfig.DEBUG
+        sheetBinding.btnLoadDemoData.visibility = if (showDebug) View.VISIBLE else View.GONE
+        sheetBinding.dividerLoadDemo.visibility = if (showDebug) View.VISIBLE else View.GONE
+        sheetBinding.btnClearDemoData.visibility = if (showDebug) View.VISIBLE else View.GONE
+        sheetBinding.dividerClearDemo.visibility = if (showDebug) View.VISIBLE else View.GONE
+
+        sheetBinding.btnLoadDemoData.setOnClickListener {
+            dialog.dismiss()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                com.example.focustrace.sample.DemoDataSeeder.loadDemoData(this@MainActivity)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    com.google.android.material.snackbar.Snackbar.make(
+                        binding.root,
+                        "Demo data loaded",
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        sheetBinding.btnClearDemoData.setOnClickListener {
+            dialog.dismiss()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                com.example.focustrace.sample.DemoDataSeeder.clearDemoData(this@MainActivity)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    com.google.android.material.snackbar.Snackbar.make(
+                        binding.root,
+                        "Demo data cleared",
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
 
         sheetBinding.btnProfileSignOut.setOnClickListener {

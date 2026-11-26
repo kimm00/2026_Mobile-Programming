@@ -46,6 +46,20 @@
             android:padding="6dp"
             android:src="@drawable/ic_sparkles"
             app:tint="@color/white" />
+
+        <TextView
+            android:id="@+id/tv_skip_camera"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="8dp"
+            android:text="@string/finish_stretch_skip"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Viewfinder / Framing Guide Box -->
@@ -82,8 +96,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
-            android:layout_margin="16dp"
+            android:layout_gravity="center"
             android:background="@drawable/bg_status_badge"
             android:backgroundTint="#80000000"
             android:gravity="center_vertical"
