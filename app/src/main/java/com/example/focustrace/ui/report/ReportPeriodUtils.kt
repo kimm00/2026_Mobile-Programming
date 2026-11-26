@@ -49,15 +49,15 @@ object ReportPeriodUtils {
         anchorDate: LocalDate,
         zoneId: ZoneId
     ): String {
-        val formatterDay = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)
-
         return when (periodType) {
-            PeriodType.DAY -> anchorDate.format(formatterDay)
+            PeriodType.DAY -> anchorDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
             PeriodType.WEEK -> {
+                val formatterDay = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)
                 val start = anchorDate.minusDays(6)
                 "${start.format(formatterDay)} – ${anchorDate.format(formatterDay)}"
             }
             PeriodType.MONTH -> {
+                val formatterDay = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)
                 val zdt = anchorDate.atStartOfDay(zoneId)
                 val start = zdt.withDayOfMonth(1)
                 val end = zdt.withDayOfMonth(zdt.toLocalDate().lengthOfMonth())
