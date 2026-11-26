@@ -61,6 +61,14 @@ class CameraActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.tvSkipCamera.setOnClickListener {
+            val data = Intent().apply {
+                putExtra("photo_skipped", true)
+            }
+            setResult(RESULT_OK, data)
+            finish()
+        }
+
         binding.btnFlash.setOnClickListener {
             toggleFlashMode()
         }
@@ -189,12 +197,18 @@ class CameraActivity : AppCompatActivity() {
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    val savedUri = Uri.fromFile(photoFile)
-                    val data = Intent().apply {
-                        putExtra("photo_uri", savedUri.toString())
+                    val stampText = binding.tvCameraStamp.text?.toString().takeIf { !it.isNullOrBlank() } ?: "FocusTrace · Study · 0m"
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        stampAndNormalizePhotoFile(this@CameraActivity, photoFile, stampText)
+                        withContext(Dispatchers.Main) {
+                            val savedUri = Uri.fromFile(photoFile)
+                            val data = Intent().apply {
+                                putExtra("photo_uri", savedUri.toString())
+                            }
+                            setResult(RESULT_OK, data)
+                            finish()
+                        }
                     }
-                    setResult(RESULT_OK, data)
-                    finish()
                 }
             }
         )
