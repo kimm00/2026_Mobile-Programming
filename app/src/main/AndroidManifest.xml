@@ -58,9 +58,6 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".StretchTestActivity"
-            android:exported="true" />
-        <activity
             android:name=".ui.AiInsightTestActivity"
             android:exported="true" />
         <activity
