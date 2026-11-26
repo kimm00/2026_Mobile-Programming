@@ -91,7 +91,14 @@ class PrepareActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.prepareRoot) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            binding.prepareScroll.setPadding(
+                binding.prepareScroll.paddingLeft,
+                binding.prepareScroll.paddingTop,
+                binding.prepareScroll.paddingRight,
+                systemBars.bottom
+            )
+            binding.prepareScroll.clipToPadding = false
             insets
         }
 
