@@ -230,6 +230,10 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun goToNextScreen() {
+        if (authRepository.isSignedIn()) {
+            (application as? com.example.focustrace.FocusTraceApp)?.sessionRepository?.launchSync()
+        }
+
         val usageGranted = UsageStatsHelper.hasUsageStatsPermission(this)
         val notificationGranted = ContextCompat.checkSelfPermission(
             this,

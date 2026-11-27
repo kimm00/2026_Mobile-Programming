@@ -286,4 +286,10 @@ object DemoDataSeeder {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_SESSION_IDS, ids.joinToString(",")).apply()
     }
+
+    fun getDemoSessionIds(context: Context): Set<Long> {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val idString = prefs.getString(KEY_SESSION_IDS, null) ?: return emptySet()
+        return idString.split(",").mapNotNull { it.toLongOrNull() }.toSet()
+    }
 }

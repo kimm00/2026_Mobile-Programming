@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.flowOf
 import java.time.ZoneId
 
 class RoomReportRepository(
-    private val database: AppDatabase
+    private val database: AppDatabase,
+    private val sessionRepository: SessionRepository
 ) : ReportRepository {
 
     override suspend fun getReport(
@@ -263,6 +264,6 @@ class RoomReportRepository(
     }
 
     override suspend fun deleteSession(sessionId: Long): Boolean {
-        return database.sessionDao().deleteSession(sessionId) > 0
+        return sessionRepository.deleteSession(sessionId)
     }
 }

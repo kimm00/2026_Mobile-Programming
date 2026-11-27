@@ -13,6 +13,7 @@ import com.example.focustrace.data.repo.ReportRepository
 import com.example.focustrace.data.repo.RoomReportRepository
 import com.example.focustrace.data.repo.RoomSessionRepository
 import com.example.focustrace.data.repo.SessionRepository
+import com.example.focustrace.sample.DemoDataSeeder
 import com.example.focustrace.widget.FocusWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +31,17 @@ class FocusTraceApp : Application() {
     }
 
     val sessionRepository: SessionRepository by lazy {
-        RoomSessionRepository(database.sessionDao(), SessionBackupRemote(), authRepository)
+        RoomSessionRepository(
+            dao = database.sessionDao(),
+            database = database,
+            backupRemote = SessionBackupRemote(),
+            authRepository = authRepository,
+            demoSessionIdsProvider = { DemoDataSeeder.getDemoSessionIds(this) }
+        )
     }
 
     val reportRepository: ReportRepository by lazy {
-        RoomReportRepository(database)
+        RoomReportRepository(database, sessionRepository)
     }
 
     val authRepository: AuthRepository by lazy {
@@ -54,6 +61,9 @@ class FocusTraceApp : Application() {
                 .collect {
                     FocusWidgetProvider.requestUpdate(this@FocusTraceApp)
                 }
+        }
+        if (authRepository.isSignedIn()) {
+            sessionRepository.launchSync()
         }
     }
 }

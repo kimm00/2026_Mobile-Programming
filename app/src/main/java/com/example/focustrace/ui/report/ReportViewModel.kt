@@ -3,10 +3,9 @@ package com.example.focustrace.ui.report
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.focustrace.data.db.AppDatabase
+import com.example.focustrace.FocusTraceApp
 import com.example.focustrace.data.model.PeriodType
 import com.example.focustrace.data.repo.ReportRepository
-import com.example.focustrace.data.repo.RoomReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +22,7 @@ import java.time.ZoneId
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ReportViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository: ReportRepository = RoomReportRepository(AppDatabase.get(application))
+    private val repository: ReportRepository = getApplication<FocusTraceApp>().reportRepository
     private val zoneId: ZoneId = ZoneId.systemDefault()
 
     private val _uiState = MutableStateFlow(ReportUiState())

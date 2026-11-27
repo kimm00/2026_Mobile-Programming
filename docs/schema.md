@@ -268,7 +268,7 @@ Report queries (track B) may live in a separate DAO or repository. Exclude `isSa
 ## Firestore backup and restore (v2)
 - When a session ends and the user is logged in, `endSession` adds one document to `users/{uid}/sessions`
   (Firestore creates the document id): subject, goalMinutes, startAt, endAt, status, stopReason,
-  focusMs, checkCount, earphoneMs.
+  focusMs, checkCount, earphoneMs, longestFocusMs, phoneUseMs, unlockOnlyCount, faceDownMs.
 - Never uploaded: `phone_events`, `app_usages`, `device_states`, plan, reflection, photo.
 - Not logged in at the end: the session is not backed up. Offline: Firestore sends the write later.
 - Restore: only when the local database has no sessions (new phone or reinstall). Restored sessions
