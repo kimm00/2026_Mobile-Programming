@@ -83,6 +83,7 @@ class FirebaseAuthRepository(
     }
 
     private fun mapError(exception: Throwable?): String {
+        android.util.Log.e("AuthDebug", "auth failed: ${exception?.javaClass?.simpleName}: ${exception?.message}", exception)
         return when (exception) {
             is FirebaseAuthUserCollisionException -> "This email is already in use."
             is FirebaseAuthInvalidCredentialsException, is FirebaseAuthInvalidUserException -> "Email or password is incorrect."
