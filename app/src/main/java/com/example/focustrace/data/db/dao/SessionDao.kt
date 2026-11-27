@@ -220,6 +220,18 @@ abstract class SessionDao {
     @Query("DELETE FROM sessions WHERE startAt IN (:startAts)")
     abstract suspend fun deleteSessionsByStartAts(startAts: List<Long>)
 
+    @Query("UPDATE sessions SET longestFocusMs = :longestFocusMs, phoneUseMs = :phoneUseMs, unlockOnlyCount = :unlockOnlyCount, faceDownMs = :faceDownMs, focusMs = :focusMs, checkCount = :checkCount, earphoneMs = :earphoneMs WHERE startAt = :startAt")
+    abstract suspend fun updateSessionSummaryByStartAt(
+        startAt: Long,
+        longestFocusMs: Long,
+        phoneUseMs: Long,
+        unlockOnlyCount: Int,
+        faceDownMs: Long,
+        focusMs: Long,
+        checkCount: Int,
+        earphoneMs: Long,
+    )
+
     @Insert
     abstract suspend fun insertDeviceState(state: DeviceStateEntity): Long
 

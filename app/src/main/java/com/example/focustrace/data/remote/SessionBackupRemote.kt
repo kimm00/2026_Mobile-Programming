@@ -7,6 +7,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
+data class BackupSessionEntry(
+    val session: SessionEntity,
+    val hasFullSummary: Boolean
+)
+
 class SessionBackupRemote(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -21,6 +26,10 @@ class SessionBackupRemote(
             "focusMs" to session.focusMs,
             "checkCount" to session.checkCount,
             "earphoneMs" to session.earphoneMs,
+            "longestFocusMs" to session.longestFocusMs,
+            "phoneUseMs" to session.phoneUseMs,
+            "unlockOnlyCount" to session.unlockOnlyCount,
+            "faceDownMs" to session.faceDownMs,
             "backedUpAt" to FieldValue.serverTimestamp()
         )
 
@@ -44,7 +53,7 @@ class SessionBackupRemote(
         } ?: false
     }
 
-    suspend fun getAllBackups(uid: String): List<SessionEntity> {
+    suspend fun getAllBackups(uid: String): List<BackupSessionEntry> {
         return withTimeoutOrNull(15_000L) {
             suspendCancellableCoroutine { continuation ->
                 firestore.collection("users")
@@ -52,7 +61,7 @@ class SessionBackupRemote(
                     .collection("sessions")
                     .get()
                     .addOnSuccessListener { querySnapshot ->
-                        val sessions = mutableListOf<SessionEntity>()
+                        val entries = mutableListOf<BackupSessionEntry>()
                         for (doc in querySnapshot.documents) {
                             try {
                                 val startAt = doc.getLong("startAt") ?: 0L
@@ -67,25 +76,40 @@ class SessionBackupRemote(
                                 val checkCount = (doc.getLong("checkCount") ?: 0).toInt()
                                 val earphoneMs = doc.getLong("earphoneMs") ?: 0L
 
-                                sessions.add(
-                                    SessionEntity(
-                                        subject = subject,
-                                        goalMinutes = goalMinutes,
-                                        startAt = startAt,
-                                        endAt = endAt,
-                                        status = status,
-                                        stopReason = stopReason,
-                                        focusMs = focusMs,
-                                        checkCount = checkCount,
-                                        earphoneMs = earphoneMs
-                                    )
+                                val hasLongestFocus = doc.contains("longestFocusMs")
+                                val hasPhoneUse = doc.contains("phoneUseMs")
+                                val hasUnlockOnly = doc.contains("unlockOnlyCount")
+                                val hasFaceDown = doc.contains("faceDownMs")
+                                val hasFullSummary = hasLongestFocus && hasPhoneUse && hasUnlockOnly && hasFaceDown
+
+                                val longestFocusMs = doc.getLong("longestFocusMs") ?: 0L
+                                val phoneUseMs = doc.getLong("phoneUseMs") ?: 0L
+                                val unlockOnlyCount = (doc.getLong("unlockOnlyCount") ?: 0L).toInt()
+                                val faceDownMs = doc.getLong("faceDownMs") ?: 0L
+
+                                val session = SessionEntity(
+                                    subject = subject,
+                                    goalMinutes = goalMinutes,
+                                    startAt = startAt,
+                                    endAt = endAt,
+                                    status = status,
+                                    stopReason = stopReason,
+                                    focusMs = focusMs,
+                                    checkCount = checkCount,
+                                    earphoneMs = earphoneMs,
+                                    longestFocusMs = longestFocusMs,
+                                    phoneUseMs = phoneUseMs,
+                                    unlockOnlyCount = unlockOnlyCount,
+                                    faceDownMs = faceDownMs
                                 )
+
+                                entries.add(BackupSessionEntry(session, hasFullSummary))
                             } catch (e: Exception) {
                                 android.util.Log.e("SessionBackupRemote", "Error parsing backup doc", e)
                             }
                         }
                         if (continuation.isActive) {
-                            continuation.resume(sessions)
+                            continuation.resume(entries)
                         }
                     }
                     .addOnFailureListener { exception ->
