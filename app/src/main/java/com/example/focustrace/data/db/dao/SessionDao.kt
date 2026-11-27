@@ -205,8 +205,20 @@ abstract class SessionDao {
     @Query("SELECT * FROM sessions WHERE id = :sessionId LIMIT 1")
     abstract suspend fun getSessionById(sessionId: Long): SessionEntity?
 
+    @Query("SELECT * FROM sessions WHERE startAt = :startAt LIMIT 1")
+    abstract suspend fun getSessionByStartAt(startAt: Long): SessionEntity?
+
+    @Query("SELECT startAt FROM sessions WHERE status != 'RUNNING'")
+    abstract suspend fun getFinishedSessionStartAts(): List<Long>
+
+    @Query("SELECT startAt FROM sessions WHERE id IN (:ids)")
+    abstract suspend fun getStartAtsForIds(ids: List<Long>): List<Long>
+
     @Query("DELETE FROM sessions WHERE id = :sessionId")
     abstract suspend fun deleteSession(sessionId: Long): Int
+
+    @Query("DELETE FROM sessions WHERE startAt IN (:startAts)")
+    abstract suspend fun deleteSessionsByStartAts(startAts: List<Long>)
 
     @Insert
     abstract suspend fun insertDeviceState(state: DeviceStateEntity): Long

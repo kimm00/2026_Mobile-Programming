@@ -101,4 +101,10 @@ interface SessionRepository {
 
     /** Called by FinishActivity to retry uploading a failed backup. */
     suspend fun retryBackup(sessionId: Long)
+
+    /** Synchronizes local sessions with Firestore backup. */
+    suspend fun syncWithBackup()
+
+    /** Synchronizes local sessions with Firestore backup asynchronously. */
+    fun launchSync()
 }

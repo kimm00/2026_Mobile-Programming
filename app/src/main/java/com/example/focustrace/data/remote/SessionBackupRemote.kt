@@ -4,6 +4,7 @@ import com.example.focustrace.data.db.entity.SessionEntity
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 class SessionBackupRemote(
@@ -23,21 +24,141 @@ class SessionBackupRemote(
             "backedUpAt" to FieldValue.serverTimestamp()
         )
 
-        return suspendCancellableCoroutine { continuation ->
-            firestore.collection("users")
-                .document(uid)
-                .collection("sessions")
-                .document(session.id.toString())
-                .set(data)
-                .addOnCompleteListener { task ->
-                    if (continuation.isActive) {
-                        if (task.isSuccessful) {
-                            continuation.resume(true)
-                        } else {
+        return withTimeoutOrNull(15_000L) {
+            suspendCancellableCoroutine { continuation ->
+                firestore.collection("users")
+                    .document(uid)
+                    .collection("sessions")
+                    .document(session.startAt.toString())
+                    .set(data)
+                    .addOnCompleteListener { task ->
+                        if (continuation.isActive) {
+                            if (task.isSuccessful) {
+                                continuation.resume(true)
+                            } else {
+                                continuation.resume(false)
+                            }
+                        }
+                    }
+            }
+        } ?: false
+    }
+
+    suspend fun getAllBackups(uid: String): List<SessionEntity> {
+        return withTimeoutOrNull(15_000L) {
+            suspendCancellableCoroutine { continuation ->
+                firestore.collection("users")
+                    .document(uid)
+                    .collection("sessions")
+                    .get()
+                    .addOnSuccessListener { querySnapshot ->
+                        val sessions = mutableListOf<SessionEntity>()
+                        for (doc in querySnapshot.documents) {
+                            try {
+                                val startAt = doc.getLong("startAt") ?: 0L
+                                if (startAt == 0L) continue
+
+                                val subject = doc.getString("subject") ?: ""
+                                val goalMinutes = (doc.getLong("goalMinutes") ?: 0).toInt()
+                                val endAt = doc.getLong("endAt")
+                                val status = doc.getString("status") ?: "COMPLETED"
+                                val stopReason = doc.getString("stopReason")
+                                val focusMs = doc.getLong("focusMs") ?: 0L
+                                val checkCount = (doc.getLong("checkCount") ?: 0).toInt()
+                                val earphoneMs = doc.getLong("earphoneMs") ?: 0L
+
+                                sessions.add(
+                                    SessionEntity(
+                                        subject = subject,
+                                        goalMinutes = goalMinutes,
+                                        startAt = startAt,
+                                        endAt = endAt,
+                                        status = status,
+                                        stopReason = stopReason,
+                                        focusMs = focusMs,
+                                        checkCount = checkCount,
+                                        earphoneMs = earphoneMs
+                                    )
+                                )
+                            } catch (e: Exception) {
+                                android.util.Log.e("SessionBackupRemote", "Error parsing backup doc", e)
+                            }
+                        }
+                        if (continuation.isActive) {
+                            continuation.resume(sessions)
+                        }
+                    }
+                    .addOnFailureListener { exception ->
+                        if (continuation.isActive) {
+                            android.util.Log.e("SessionBackupRemote", "Error getting backups", exception)
+                            continuation.resume(emptyList())
+                        }
+                    }
+            }
+        } ?: emptyList()
+    }
+
+    suspend fun deleteSessionBackup(uid: String, startAt: Long): Boolean {
+        return withTimeoutOrNull(15_000L) {
+            suspendCancellableCoroutine { continuation ->
+                val userRef = firestore.collection("users").document(uid)
+                val sessionCol = userRef.collection("sessions")
+                val deletedCol = userRef.collection("deleted")
+
+                sessionCol.document(startAt.toString()).delete()
+
+                val tombstoneData = hashMapOf(
+                    "startAt" to startAt,
+                    "deletedAt" to FieldValue.serverTimestamp()
+                )
+                deletedCol.document(startAt.toString()).set(tombstoneData)
+
+                sessionCol.whereEqualTo("startAt", startAt).get()
+                    .addOnSuccessListener { querySnapshot ->
+                        val batch = firestore.batch()
+                        for (doc in querySnapshot.documents) {
+                            batch.delete(doc.reference)
+                        }
+                        batch.commit().addOnCompleteListener { task ->
+                            if (continuation.isActive) {
+                                continuation.resume(task.isSuccessful)
+                            }
+                        }
+                    }
+                    .addOnFailureListener {
+                        if (continuation.isActive) {
                             continuation.resume(false)
                         }
                     }
-                }
-        }
+            }
+        } ?: false
+    }
+
+    suspend fun getDeletedStartAts(uid: String): List<Long> {
+        return withTimeoutOrNull(15_000L) {
+            suspendCancellableCoroutine { continuation ->
+                firestore.collection("users")
+                    .document(uid)
+                    .collection("deleted")
+                    .get()
+                    .addOnSuccessListener { querySnapshot ->
+                        val list = mutableListOf<Long>()
+                        for (doc in querySnapshot.documents) {
+                            val startAt = doc.getLong("startAt") ?: doc.id.toLongOrNull() ?: 0L
+                            if (startAt != 0L) {
+                                list.add(startAt)
+                            }
+                        }
+                        if (continuation.isActive) {
+                            continuation.resume(list)
+                        }
+                    }
+                    .addOnFailureListener {
+                        if (continuation.isActive) {
+                            continuation.resume(emptyList())
+                        }
+                    }
+            }
+        } ?: emptyList()
     }
 }
