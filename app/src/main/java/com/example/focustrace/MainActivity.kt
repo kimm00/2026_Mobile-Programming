@@ -148,6 +148,15 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         checkRunningSession()
+        val now = System.currentTimeMillis()
+        if (now - lastSyncTime > 60_000L) {
+            lastSyncTime = now
+            sessionRepository.launchSync()
+        }
+    }
+
+    companion object {
+        private var lastSyncTime = 0L
     }
 
     override fun onResume() {
