@@ -102,9 +102,18 @@ interface SessionRepository {
     /** Called by FinishActivity to retry uploading a failed backup. */
     suspend fun retryBackup(sessionId: Long)
 
-    /** Synchronizes local sessions with Firestore backup. */
-    suspend fun syncWithBackup()
+    /** Synchronizes local sessions with Firestore backup, returning true if successful. */
+    suspend fun syncWithBackup(): Boolean
 
     /** Synchronizes local sessions with Firestore backup asynchronously. */
     fun launchSync()
+
+    /** Clears all local account data (sessions, ai_insights, demo data prefs, stone level, last sync time). */
+    suspend fun clearLocalAccountData()
+
+    /** Gets the last sync timestamp. */
+    suspend fun getLastSyncTime(): Long
+
+    /** Updates the last sync timestamp. */
+    suspend fun updateLastSyncTime(timestamp: Long)
 }

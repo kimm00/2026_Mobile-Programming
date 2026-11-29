@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 
 class RoomSessionRepository(
+    private val context: android.content.Context? = null,
     private val dao: SessionDao,
     private val database: AppDatabase? = null,
     private val backupRemote: SessionBackupRemote? = null,
@@ -381,11 +382,43 @@ class RoomSessionRepository(
         }
     }
 
-    override suspend fun syncWithBackup() {
-        if (!syncMutex.tryLock()) return
+    override suspend fun clearLocalAccountData() {
+        if (database != null) {
+            database.withTransaction {
+                dao.deleteAllSessions()
+                dao.deleteAllAiInsights()
+            }
+        } else {
+            dao.deleteAllSessions()
+            dao.deleteAllAiInsights()
+        }
+        context?.let { ctx ->
+            ctx.getSharedPreferences("demo_data_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().clear().apply()
+            ctx.getSharedPreferences("focustrace_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().remove("pref_last_stone_level").apply()
+            ctx.getSharedPreferences("focustrace_repo_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().clear().apply()
+        }
+    }
+
+    override suspend fun getLastSyncTime(): Long {
+        val ctx = context ?: return 0L
+        return ctx.getSharedPreferences("focustrace_repo_prefs", android.content.Context.MODE_PRIVATE)
+            .getLong("last_sync_time", 0L)
+    }
+
+    override suspend fun updateLastSyncTime(timestamp: Long) {
+        val ctx = context ?: return
+        ctx.getSharedPreferences("focustrace_repo_prefs", android.content.Context.MODE_PRIVATE)
+            .edit().putLong("last_sync_time", timestamp).apply()
+    }
+
+    override suspend fun syncWithBackup(): Boolean {
+        syncMutex.lock()
         try {
-            val remote = backupRemote ?: return
-            val uid = authRepository?.currentUserId() ?: return
+            val remote = backupRemote ?: return false
+            val uid = authRepository?.currentUserId() ?: return false
 
             val deletedStartAts = remote.getDeletedStartAts(uid).toSet()
             if (deletedStartAts.isNotEmpty()) {
@@ -537,8 +570,10 @@ class RoomSessionRepository(
                 "SessionSync",
                 "local=${localStartAts.size}, backup=${backupStartAts.size}, deleted=${deletedStartAts.size}, download=${decision.downloadStartAts.size}, upload=${decision.uploadStartAts.size}, reupload=${decision.reuploadStartAts.size}, updateLocal=${decision.updateLocalStartAts.size}, updateLocalDetails=${decision.updateLocalDetailsStartAts.size}"
             )
+            return true
         } catch (e: Exception) {
             android.util.Log.e("RoomSessionRepository", "syncWithBackup failed", e)
+            return false
         } finally {
             syncMutex.unlock()
         }

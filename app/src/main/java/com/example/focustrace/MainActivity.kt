@@ -149,14 +149,13 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         checkRunningSession()
         val now = System.currentTimeMillis()
-        if (now - lastSyncTime > 60_000L) {
-            lastSyncTime = now
-            sessionRepository.launchSync()
+        lifecycleScope.launch {
+            val lastSync = withContext(Dispatchers.IO) { sessionRepository.getLastSyncTime() }
+            if (now - lastSync > 60_000L) {
+                withContext(Dispatchers.IO) { sessionRepository.updateLastSyncTime(now) }
+                sessionRepository.launchSync()
+            }
         }
-    }
-
-    companion object {
-        private var lastSyncTime = 0L
     }
 
     override fun onResume() {
@@ -398,14 +397,55 @@ class MainActivity : AppCompatActivity() {
 
         sheetBinding.btnProfileSignOut.setOnClickListener {
             dialog.dismiss()
-            authRepository.signOut()
-            val intent = Intent(this, com.example.focustrace.ui.LoginActivity::class.java).apply {
+            lifecycleScope.launch {
+                val running = withContext(Dispatchers.IO) {
+                    (application as? FocusTraceApp)?.database?.sessionDao()?.getRunningSession()
+                }
+                if (running != null) {
+                    Snackbar.make(binding.root, getString(R.string.sign_out_running_session_error), Snackbar.LENGTH_SHORT).show()
+                    return@launch
+                }
+
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                    .setMessage(R.string.sign_out_dialog_message)
+                    .setPositiveButton(R.string.sign_out_confirm) { _, _ ->
+                        lifecycleScope.launch {
+                            val success = kotlinx.coroutines.withTimeoutOrNull(15_000L) {
+                                sessionRepository.syncWithBackup()
+                            } ?: false
+
+                            if (!success) {
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                                    .setMessage(R.string.sign_out_sync_failed_message)
+                                    .setPositiveButton(R.string.sign_out_anyway) { _, _ ->
+                                        performSignOut()
+                                    }
+                                    .setNegativeButton(R.string.cancel, null)
+                                    .show()
+                            } else {
+                                performSignOut()
+                            }
+                        }
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun performSignOut() {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                sessionRepository.clearLocalAccountData()
+                authRepository.signOut()
+            }
+            val intent = Intent(this@MainActivity, com.example.focustrace.ui.LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
             startActivity(intent)
             finish()
         }
-
-        dialog.show()
     }
 }

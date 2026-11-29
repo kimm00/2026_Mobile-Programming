@@ -230,6 +230,12 @@ abstract class SessionDao {
     @Query("DELETE FROM sessions WHERE startAt IN (:startAts)")
     abstract suspend fun deleteSessionsByStartAts(startAts: List<Long>)
 
+    @Query("DELETE FROM sessions")
+    abstract suspend fun deleteAllSessions()
+
+    @Query("DELETE FROM ai_insights")
+    abstract suspend fun deleteAllAiInsights()
+
     @Query("DELETE FROM phone_events WHERE sessionId = :sessionId")
     abstract suspend fun deletePhoneEventsForSessionId(sessionId: Long)
 

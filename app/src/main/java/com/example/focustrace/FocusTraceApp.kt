@@ -32,6 +32,7 @@ class FocusTraceApp : Application() {
 
     val sessionRepository: SessionRepository by lazy {
         RoomSessionRepository(
+            context = this,
             dao = database.sessionDao(),
             database = database,
             backupRemote = SessionBackupRemote(),
