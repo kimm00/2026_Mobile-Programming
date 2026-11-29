@@ -2,6 +2,7 @@ package com.example.focustrace.data.repo
 
 import androidx.room.withTransaction
 import com.example.focustrace.data.db.AppDatabase
+import com.example.focustrace.data.db.dao.PhoneEventWithUsages
 import com.example.focustrace.data.db.dao.SessionDao
 import com.example.focustrace.data.db.dao.SessionDetail
 import com.example.focustrace.data.db.entity.AllowedAppEntity
@@ -40,7 +41,28 @@ class RoomSessionRepository(
     private suspend fun uploadWithState(uid: String, session: SessionEntity) {
         val remote = backupRemote ?: return
         backupStates.update { it + (session.id to BackupState.UPLOADING) }
-        val ok = withTimeoutOrNull(15_000L) { remote.uploadSession(uid, session) } ?: false
+
+        val events = dao.getEvents(session.id)
+        val usages = dao.getUsages(session.id)
+        val deviceStates = dao.getDeviceStates(session.id)
+
+        val usagesByEventId = usages.groupBy { it.eventId }
+        val eventsWithUsages = events.map { event ->
+            PhoneEventWithUsages(
+                event = event,
+                usages = usagesByEventId[event.id] ?: emptyList()
+            )
+        }
+
+        val ok = withTimeoutOrNull(15_000L) {
+            remote.uploadSession(
+                uid = uid,
+                session = session,
+                events = eventsWithUsages,
+                deviceStates = deviceStates,
+                hasDetails = session.hasDetails
+            )
+        } ?: false
         val state = if (ok) BackupState.SUCCESS else BackupState.FAILED
         backupStates.update { it + (session.id to state) }
     }
@@ -66,6 +88,7 @@ class RoomSessionRepository(
             status = SessionStatus.RUNNING.name,
             suggestedMinutes = suggestedMinutes,
             acceptedAiSuggestion = acceptedAiSuggestion,
+            hasDetails = true,
         )
 
         return dao.insertSession(session)
@@ -371,31 +394,34 @@ class RoomSessionRepository(
 
             val localFinished = dao.getSessionsByPeriod(0L, Long.MAX_VALUE).filter { it.status != SessionStatus.RUNNING.name }
             val localStartAts = localFinished.map { it.startAt }.toSet()
-            val localSummaries = localFinished.map {
+
+            val backupEntries = remote.getAllBackups(uid)
+                .filter { it.session.startAt != 0L }
+                .distinctBy { it.session.startAt }
+
+            val localSummaries = localFinished.map { s ->
                 LocalSessionSummary(
-                    startAt = it.startAt,
-                    longestFocusMs = it.longestFocusMs,
-                    phoneUseMs = it.phoneUseMs,
-                    unlockOnlyCount = it.unlockOnlyCount,
-                    faceDownMs = it.faceDownMs,
-                    focusMs = it.focusMs,
-                    checkCount = it.checkCount,
-                    earphoneMs = it.earphoneMs
+                    startAt = s.startAt,
+                    hasDetails = s.hasDetails,
+                    longestFocusMs = s.longestFocusMs,
+                    phoneUseMs = s.phoneUseMs,
+                    unlockOnlyCount = s.unlockOnlyCount,
+                    faceDownMs = s.faceDownMs,
+                    focusMs = s.focusMs,
+                    checkCount = s.checkCount,
+                    earphoneMs = s.earphoneMs
                 )
             }
 
             val demoIds = demoSessionIdsProvider?.invoke() ?: emptySet()
             val demoStartAts = if (demoIds.isNotEmpty()) dao.getStartAtsForIds(demoIds.toList()).toSet() else emptySet()
 
-            val backupEntries = remote.getAllBackups(uid)
-                .filter { it.session.startAt != 0L }
-                .distinctBy { it.session.startAt }
-
             val backupSummaries = backupEntries.map { entry ->
                 val s = entry.session
                 BackupSessionSummary(
                     startAt = s.startAt,
                     hasFullSummary = entry.hasFullSummary,
+                    hasDetails = entry.hasDetails,
                     longestFocusMs = s.longestFocusMs,
                     phoneUseMs = s.phoneUseMs,
                     unlockOnlyCount = s.unlockOnlyCount,
@@ -414,37 +440,55 @@ class RoomSessionRepository(
             }
 
             if (decision.downloadStartAts.isNotEmpty()) {
-                val sessionsToDownload = backupEntries.filter { it.session.startAt in decision.downloadStartAts }.map { it.session }
-                if (sessionsToDownload.isNotEmpty()) {
-                    if (database != null) {
-                        database.withTransaction {
-                            val currentLocalAts = dao.getFinishedSessionStartAts().toSet()
-                            val finalToInsert = sessionsToDownload.filter { it.startAt !in currentLocalAts }
-                            if (finalToInsert.isNotEmpty()) {
-                                dao.insertSessions(finalToInsert)
+                val entriesToDownload = backupEntries.filter { it.session.startAt in decision.downloadStartAts }
+                if (entriesToDownload.isNotEmpty()) {
+                    val currentLocalAts = dao.getFinishedSessionStartAts().toSet()
+                    val finalToInsert = entriesToDownload.filter { it.session.startAt !in currentLocalAts }
+                    for (entry in finalToInsert) {
+                        val sessionWithDetailFlag = entry.session.copy(hasDetails = entry.hasDetails)
+                        if (database != null) {
+                            database.withTransaction {
+                                dao.insertSessionWithDetails(
+                                    session = sessionWithDetailFlag,
+                                    events = entry.events,
+                                    deviceStates = entry.deviceStates
+                                )
                             }
+                        } else {
+                            dao.insertSessionWithDetails(
+                                session = sessionWithDetailFlag,
+                                events = entry.events,
+                                deviceStates = entry.deviceStates
+                            )
                         }
-                    } else {
-                        dao.insertSessions(sessionsToDownload)
                     }
                 }
             }
 
-            if (decision.uploadStartAts.isNotEmpty()) {
-                for (startAt in decision.uploadStartAts) {
+            val toUploadOrReupload = (decision.uploadStartAts + decision.reuploadStartAts).distinct()
+            if (toUploadOrReupload.isNotEmpty()) {
+                for (startAt in toUploadOrReupload) {
                     val session = dao.getSessionByStartAt(startAt)
                     if (session != null && !session.isSample &&
                         (session.status == SessionStatus.COMPLETED.name || session.status == SessionStatus.EARLY_STOP.name)) {
-                        remote.uploadSession(uid, session)
-                    }
-                }
-            }
+                        val events = dao.getEvents(session.id)
+                        val usages = dao.getUsages(session.id)
+                        val deviceStates = dao.getDeviceStates(session.id)
+                        val usagesByEventId = usages.groupBy { it.eventId }
+                        val eventsWithUsages = events.map { e ->
+                            PhoneEventWithUsages(
+                                event = e,
+                                usages = usagesByEventId[e.id] ?: emptyList()
+                            )
+                        }
 
-            if (decision.reuploadStartAts.isNotEmpty()) {
-                for (startAt in decision.reuploadStartAts) {
-                    val session = dao.getSessionByStartAt(startAt)
-                    if (session != null && !session.isSample) {
-                        remote.uploadSession(uid, session)
+                        remote.uploadSession(
+                            uid = uid,
+                            session = session,
+                            events = eventsWithUsages,
+                            deviceStates = deviceStates,
+                            hasDetails = session.hasDetails
+                        )
                     }
                 }
             }
@@ -466,9 +510,32 @@ class RoomSessionRepository(
                 }
             }
 
+            if (decision.updateLocalDetailsStartAts.isNotEmpty()) {
+                val backupMap = backupEntries.associateBy { it.session.startAt }
+                for (startAt in decision.updateLocalDetailsStartAts) {
+                    val backupEntry = backupMap[startAt] ?: continue
+                    val localSession = dao.getSessionByStartAt(startAt) ?: continue
+                    if (database != null) {
+                        database.withTransaction {
+                            dao.insertSessionDetailsForSessionId(
+                                sessionId = localSession.id,
+                                events = backupEntry.events,
+                                deviceStates = backupEntry.deviceStates
+                            )
+                        }
+                    } else {
+                        dao.insertSessionDetailsForSessionId(
+                            sessionId = localSession.id,
+                            events = backupEntry.events,
+                            deviceStates = backupEntry.deviceStates
+                        )
+                    }
+                }
+            }
+
             android.util.Log.d(
                 "SessionSync",
-                "local=${localStartAts.size}, backup=${backupStartAts.size}, deleted=${deletedStartAts.size}, download=${decision.downloadStartAts.size}, upload=${decision.uploadStartAts.size}, reupload=${decision.reuploadStartAts.size}, updateLocal=${decision.updateLocalStartAts.size}"
+                "local=${localStartAts.size}, backup=${backupStartAts.size}, deleted=${deletedStartAts.size}, download=${decision.downloadStartAts.size}, upload=${decision.uploadStartAts.size}, reupload=${decision.reuploadStartAts.size}, updateLocal=${decision.updateLocalStartAts.size}, updateLocalDetails=${decision.updateLocalDetailsStartAts.size}"
             )
         } catch (e: Exception) {
             android.util.Log.e("RoomSessionRepository", "syncWithBackup failed", e)

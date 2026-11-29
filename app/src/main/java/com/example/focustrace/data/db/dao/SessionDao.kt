@@ -12,6 +12,8 @@ import com.example.focustrace.data.db.entity.PhoneEventEntity
 import com.example.focustrace.data.db.entity.RefocusAlertEntity
 import com.example.focustrace.data.db.entity.SessionEntity
 import com.example.focustrace.data.db.entity.StretchMissionEntity
+import com.example.focustrace.data.remote.BackupDeviceState
+import com.example.focustrace.data.remote.BackupPhoneEvent
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -50,6 +52,9 @@ abstract class SessionDao {
         faceDownMs: Long,
     )
 
+    @Query("UPDATE sessions SET hasDetails = :hasDetails WHERE id = :sessionId")
+    abstract suspend fun updateSessionHasDetails(sessionId: Long, hasDetails: Boolean)
+
     @Transaction
     open suspend fun finishSession(
         sessionId: Long,
@@ -64,25 +69,27 @@ abstract class SessionDao {
         longestFocusMs: Long,
         earphoneMs: Long,
         faceDownMs: Long,
-    ) { val changed = updateSessionEnd(
-        sessionId = sessionId,
-        endAt = endAt,
-        status = status,
-        stopReason = stopReason,
-        stopMemo = stopMemo,
-    )
-    if (changed == 1) {
-        updateSessionSummary(
+    ) {
+        val changed = updateSessionEnd(
             sessionId = sessionId,
-            focusMs = focusMs,
-            phoneUseMs = phoneUseMs,
-            checkCount = checkCount,
-            unlockOnlyCount = unlockOnlyCount,
-            longestFocusMs = longestFocusMs,
-            earphoneMs = earphoneMs,
-            faceDownMs = faceDownMs,
+            endAt = endAt,
+            status = status,
+            stopReason = stopReason,
+            stopMemo = stopMemo,
         )
-    }
+        if (changed == 1) {
+            updateSessionSummary(
+                sessionId = sessionId,
+                focusMs = focusMs,
+                phoneUseMs = phoneUseMs,
+                checkCount = checkCount,
+                unlockOnlyCount = unlockOnlyCount,
+                longestFocusMs = longestFocusMs,
+                earphoneMs = earphoneMs,
+                faceDownMs = faceDownMs,
+            )
+            updateSessionHasDetails(sessionId, true)
+        }
     }
 
     @Insert
@@ -100,6 +107,9 @@ abstract class SessionDao {
 
     @Query("SELECT * FROM phone_events WHERE sessionId = :sessionId ORDER BY startAt ASC")
     abstract suspend fun getEvents(sessionId: Long): List<PhoneEventEntity>
+
+    @Query("SELECT COUNT(*) FROM phone_events WHERE sessionId = :sessionId")
+    abstract suspend fun getEventsCount(sessionId: Long): Int
 
     @Query("SELECT * FROM app_usages WHERE sessionId = :sessionId ORDER BY startAt ASC")
     abstract suspend fun getUsages(sessionId: Long): List<AppUsageEntity>
@@ -220,6 +230,12 @@ abstract class SessionDao {
     @Query("DELETE FROM sessions WHERE startAt IN (:startAts)")
     abstract suspend fun deleteSessionsByStartAts(startAts: List<Long>)
 
+    @Query("DELETE FROM phone_events WHERE sessionId = :sessionId")
+    abstract suspend fun deletePhoneEventsForSessionId(sessionId: Long)
+
+    @Query("DELETE FROM device_states WHERE sessionId = :sessionId")
+    abstract suspend fun deleteDeviceStatesForSessionId(sessionId: Long)
+
     @Query("UPDATE sessions SET longestFocusMs = :longestFocusMs, phoneUseMs = :phoneUseMs, unlockOnlyCount = :unlockOnlyCount, faceDownMs = :faceDownMs, focusMs = :focusMs, checkCount = :checkCount, earphoneMs = :earphoneMs WHERE startAt = :startAt")
     abstract suspend fun updateSessionSummaryByStartAt(
         startAt: Long,
@@ -244,6 +260,31 @@ abstract class SessionDao {
     @Query("SELECT * FROM device_states WHERE sessionId = :sessionId ORDER BY startAt ASC")
     abstract suspend fun getDeviceStates(sessionId: Long): List<DeviceStateEntity>
 
+    @Query("SELECT COUNT(*) FROM device_states WHERE sessionId = :sessionId")
+    abstract suspend fun getDeviceStatesCount(sessionId: Long): Int
+
+    @Query("""
+    SELECT * FROM device_states
+        WHERE sessionId IN (:sessionIds)
+        ORDER BY startAt ASC
+    """)
+    abstract suspend fun getDeviceStatesBySessionIds(
+        sessionIds: List<Long>
+    ): List<DeviceStateEntity>
+
+    @Query("""
+    SELECT * FROM device_states
+        WHERE sessionId IN (
+            SELECT id FROM sessions
+            WHERE startAt >= :startTime AND startAt < :endTime AND status != 'RUNNING' AND isSample = 0
+        )
+        ORDER BY startAt ASC
+    """)
+    abstract fun observeDeviceStatesByPeriod(
+        startTime: Long,
+        endTime: Long
+    ): Flow<List<DeviceStateEntity>>
+
     @Query("SELECT COUNT(*) > 0 FROM device_states WHERE sessionId = :sessionId AND type = :type AND endAt IS NULL")
     abstract fun observeOpenDeviceState(sessionId: Long, type: String): Flow<Boolean>
 
@@ -252,6 +293,65 @@ abstract class SessionDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSessions(sessions: List<SessionEntity>)
+
+    @Transaction
+    open suspend fun insertSessionWithDetails(
+        session: SessionEntity,
+        events: List<BackupPhoneEvent>,
+        deviceStates: List<BackupDeviceState>
+    ) {
+        val sessionId = insertSession(session)
+        if (sessionId > 0L) {
+            insertSessionDetailsForSessionId(sessionId, events, deviceStates, hasDetails = session.hasDetails)
+        }
+    }
+
+    @Transaction
+    open suspend fun insertSessionDetailsForSessionId(
+        sessionId: Long,
+        events: List<BackupPhoneEvent>,
+        deviceStates: List<BackupDeviceState>,
+        hasDetails: Boolean = true
+    ) {
+        deletePhoneEventsForSessionId(sessionId)
+        deleteDeviceStatesForSessionId(sessionId)
+
+        for (bEvent in events) {
+            val eventEntity = PhoneEventEntity(
+                sessionId = sessionId,
+                startAt = bEvent.startAt,
+                endAt = bEvent.endAt,
+                kind = bEvent.kind
+            )
+            val eventId = insertPhoneEvent(eventEntity)
+            if (bEvent.usages.isNotEmpty()) {
+                val usagesEntities = bEvent.usages.map { bUsage ->
+                    AppUsageEntity(
+                        eventId = eventId,
+                        sessionId = sessionId,
+                        packageName = bUsage.packageName,
+                        appLabel = bUsage.appLabel,
+                        startAt = bUsage.startAt,
+                        durationMs = bUsage.durationMs,
+                        isAllowed = bUsage.isAllowed,
+                        isAuto = bUsage.isAuto,
+                        isCounted = bUsage.isCounted
+                    )
+                }
+                insertAppUsages(usagesEntities)
+            }
+        }
+        for (bState in deviceStates) {
+            val stateEntity = DeviceStateEntity(
+                sessionId = sessionId,
+                type = bState.type,
+                startAt = bState.startAt,
+                endAt = bState.endAt
+            )
+            insertDeviceState(stateEntity)
+        }
+        updateSessionHasDetails(sessionId, hasDetails)
+    }
 
     @Insert
     abstract suspend fun insertRefocusAlert(alert: RefocusAlertEntity): Long

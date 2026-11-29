@@ -5,11 +5,51 @@ import org.junit.Test
 
 class SessionSyncCalculatorTest {
 
-    private fun mockLocal(startAt: Long, longest: Long = 100L, phoneUse: Long = 0L, unlockOnly: Int = 0, faceDown: Long = 0L, focus: Long = 1000L, check: Int = 1, earphone: Long = 0L) =
-        LocalSessionSummary(startAt, longest, phoneUse, unlockOnly, faceDown, focus, check, earphone)
+    private fun mockLocal(
+        startAt: Long,
+        hasDetails: Boolean = true,
+        longest: Long = 100L,
+        phoneUse: Long = 0L,
+        unlockOnly: Int = 0,
+        faceDown: Long = 0L,
+        focus: Long = 1000L,
+        check: Int = 1,
+        earphone: Long = 0L
+    ) = LocalSessionSummary(
+        startAt = startAt,
+        hasDetails = hasDetails,
+        longestFocusMs = longest,
+        phoneUseMs = phoneUse,
+        unlockOnlyCount = unlockOnly,
+        faceDownMs = faceDown,
+        focusMs = focus,
+        checkCount = check,
+        earphoneMs = earphone
+    )
 
-    private fun mockBackup(startAt: Long, hasFull: Boolean, longest: Long = 100L, phoneUse: Long = 0L, unlockOnly: Int = 0, faceDown: Long = 0L, focus: Long = 1000L, check: Int = 1, earphone: Long = 0L) =
-        BackupSessionSummary(startAt, hasFull, longest, phoneUse, unlockOnly, faceDown, focus, check, earphone)
+    private fun mockBackup(
+        startAt: Long,
+        hasFull: Boolean = true,
+        hasDetails: Boolean = true,
+        longest: Long = 100L,
+        phoneUse: Long = 0L,
+        unlockOnly: Int = 0,
+        faceDown: Long = 0L,
+        focus: Long = 1000L,
+        check: Int = 1,
+        earphone: Long = 0L
+    ) = BackupSessionSummary(
+        startAt = startAt,
+        hasFullSummary = hasFull,
+        hasDetails = hasDetails,
+        longestFocusMs = longest,
+        phoneUseMs = phoneUse,
+        unlockOnlyCount = unlockOnly,
+        faceDownMs = faceDown,
+        focusMs = focus,
+        checkCount = check,
+        earphoneMs = earphone
+    )
 
     @Test
     fun testDecideDownload() {
@@ -71,6 +111,69 @@ class SessionSyncCalculatorTest {
 
         val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
         assertEquals(listOf(100L), decision.updateLocalStartAts)
+        assertEquals(emptyList<Long>(), decision.reuploadStartAts)
+    }
+
+    @Test
+    fun testDetailReuploadWhenLocalHasDetailsAndBackupLacksDetails() {
+        val local = listOf(mockLocal(100L, hasDetails = true))
+        val backup = listOf(mockBackup(100L, hasFull = true, hasDetails = false))
+        val demo = emptySet<Long>()
+        val deleted = emptySet<Long>()
+
+        val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
+        assertEquals(listOf(100L), decision.reuploadStartAts)
+        assertEquals(emptyList<Long>(), decision.updateLocalDetailsStartAts)
+    }
+
+    @Test
+    fun testDetailUpdateWhenBackupHasDetailsAndLocalLacksDetails() {
+        val local = listOf(mockLocal(100L, hasDetails = false))
+        val backup = listOf(mockBackup(100L, hasFull = true, hasDetails = true))
+        val demo = emptySet<Long>()
+        val deleted = emptySet<Long>()
+
+        val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
+        assertEquals(listOf(100L), decision.updateLocalDetailsStartAts)
+        assertEquals(emptyList<Long>(), decision.reuploadStartAts)
+    }
+
+    @Test
+    fun testIncompleteLocalDataDoesNotOverwriteRemoteDetails() {
+        val local = listOf(mockLocal(100L, hasDetails = false))
+        val backup = listOf(mockBackup(100L, hasFull = true, hasDetails = true))
+        val demo = emptySet<Long>()
+        val deleted = emptySet<Long>()
+
+        val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
+        // Incomplete local data should NOT reupload over remote details
+        assertEquals(emptyList<Long>(), decision.reuploadStartAts)
+        // Instead, local should download details from remote
+        assertEquals(listOf(100L), decision.updateLocalDetailsStartAts)
+    }
+
+    @Test
+    fun testZeroItemsValidSessionInSync() {
+        // Session with 0 unlocks created locally has hasDetails = true
+        val local = listOf(mockLocal(100L, hasDetails = true, check = 0, phoneUse = 0L))
+        val backup = listOf(mockBackup(100L, hasFull = true, hasDetails = true, check = 0, phoneUse = 0L))
+        val demo = emptySet<Long>()
+        val deleted = emptySet<Long>()
+
+        val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
+        assertEquals(emptyList<Long>(), decision.updateLocalDetailsStartAts)
+        assertEquals(emptyList<Long>(), decision.reuploadStartAts)
+    }
+
+    @Test
+    fun testLegacySummarySessionDoesNotTriggerDetailSyncWhenBothLegacy() {
+        val local = listOf(mockLocal(100L, hasDetails = false))
+        val backup = listOf(mockBackup(100L, hasFull = true, hasDetails = false))
+        val demo = emptySet<Long>()
+        val deleted = emptySet<Long>()
+
+        val decision = SessionSyncCalculator.decide(local, backup, demo, deleted)
+        assertEquals(emptyList<Long>(), decision.updateLocalDetailsStartAts)
         assertEquals(emptyList<Long>(), decision.reuploadStartAts)
     }
 }

@@ -33,5 +33,6 @@ data class SessionEntity(
     val longestFocusMs: Long = 0L,
     val earphoneMs: Long = 0L,
     val faceDownMs: Long = 0L,
-    val journalPostId: String? = null
+    val journalPostId: String? = null,
+    val hasDetails: Boolean = true
 )

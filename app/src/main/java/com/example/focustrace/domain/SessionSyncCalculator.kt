@@ -2,6 +2,7 @@ package com.example.focustrace.domain
 
 data class LocalSessionSummary(
     val startAt: Long,
+    val hasDetails: Boolean = true,
     val longestFocusMs: Long,
     val phoneUseMs: Long,
     val unlockOnlyCount: Int,
@@ -19,6 +20,7 @@ data class LocalSessionSummary(
 data class BackupSessionSummary(
     val startAt: Long,
     val hasFullSummary: Boolean,
+    val hasDetails: Boolean = false,
     val longestFocusMs: Long,
     val phoneUseMs: Long,
     val unlockOnlyCount: Int,
@@ -36,7 +38,8 @@ data class SessionSyncDecision(
     val uploadStartAts: List<Long>,
     val deleteLocalStartAts: List<Long>,
     val reuploadStartAts: List<Long>,
-    val updateLocalStartAts: List<Long>
+    val updateLocalStartAts: List<Long>,
+    val updateLocalDetailsStartAts: List<Long> = emptyList()
 )
 
 object SessionSyncCalculator {
@@ -58,12 +61,17 @@ object SessionSyncCalculator {
         val validBackupAts = backupStartAts.filter { it != 0L }.toSet() - deletedStartAts
 
         val toDownload = validBackupAts.filter { it !in effectiveLocalAts }.sorted()
-        val toUpload = effectiveLocalAts.filter { it != 0L && it !in validBackupAts && it !in demoStartAts }.sorted()
+        val toUpload = effectiveLocalAts.filter { it !in validBackupAts && it !in demoStartAts }.sorted()
 
         val toReupload = effectiveLocalAts.filter { startAt ->
             val local = localMap[startAt]
             val backup = backupMap[startAt]
-            local != null && backup != null && !backup.hasFullSummary && local.hasFullSummary && startAt !in demoStartAts
+            if (local == null || backup == null || startAt in demoStartAts) return@filter false
+
+            val summaryReuploadNeeded = !backup.hasFullSummary && local.hasFullSummary
+            val detailReuploadNeeded = !backup.hasDetails && local.hasDetails
+
+            summaryReuploadNeeded || detailReuploadNeeded
         }.sorted()
 
         val toUpdateLocal = effectiveLocalAts.filter { startAt ->
@@ -72,6 +80,19 @@ object SessionSyncCalculator {
             local != null && backup != null && local.hasAllZeros && !backup.hasAllZeros
         }.sorted()
 
-        return SessionSyncDecision(toDownload, toUpload, deleteLocal, toReupload, toUpdateLocal)
+        val toUpdateLocalDetails = effectiveLocalAts.filter { startAt ->
+            val local = localMap[startAt]
+            val backup = backupMap[startAt]
+            local != null && backup != null && !local.hasDetails && backup.hasDetails
+        }.sorted()
+
+        return SessionSyncDecision(
+            downloadStartAts = toDownload,
+            uploadStartAts = toUpload,
+            deleteLocalStartAts = deleteLocal,
+            reuploadStartAts = toReupload,
+            updateLocalStartAts = toUpdateLocal,
+            updateLocalDetailsStartAts = toUpdateLocalDetails
+        )
     }
 }
