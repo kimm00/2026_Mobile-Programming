@@ -46,6 +46,12 @@ class RoomSessionRepository(
         val events = dao.getEvents(session.id)
         val usages = dao.getUsages(session.id)
         val deviceStates = dao.getDeviceStates(session.id)
+        val stretchMission = dao.getStretchMission(session.id)
+        val photoState = when {
+            session.photoUri == "SKIPPED" -> "SKIPPED"
+            !session.photoUri.isNullOrEmpty() -> "TAKEN"
+            else -> "NONE"
+        }
 
         val usagesByEventId = usages.groupBy { it.eventId }
         val eventsWithUsages = events.map { event ->
@@ -61,6 +67,8 @@ class RoomSessionRepository(
                 session = session,
                 events = eventsWithUsages,
                 deviceStates = deviceStates,
+                stretchMission = stretchMission,
+                photoState = photoState,
                 hasDetails = session.hasDetails
             )
         } ?: false
@@ -347,6 +355,12 @@ class RoomSessionRepository(
 
     override suspend fun savePhoto(sessionId: Long, photoUri: String?) {
         dao.updateSessionPhoto(sessionId, photoUri)
+        val remote = backupRemote ?: return
+        val uid = authRepository?.currentUserId() ?: return
+        val session = dao.getSessionById(sessionId) ?: return
+        if (!session.isSample) {
+            backupScope.launch { uploadWithState(uid, session) }
+        }
     }
 
     override suspend fun updateSessionReflection(sessionId: Long, reflection: String?) {
@@ -433,6 +447,12 @@ class RoomSessionRepository(
                 .distinctBy { it.session.startAt }
 
             val localSummaries = localFinished.map { s ->
+                val stretch = dao.getStretchMission(s.id)
+                val pState = when {
+                    s.photoUri == "SKIPPED" -> "SKIPPED"
+                    !s.photoUri.isNullOrEmpty() -> "TAKEN"
+                    else -> "NONE"
+                }
                 LocalSessionSummary(
                     startAt = s.startAt,
                     hasDetails = s.hasDetails,
@@ -442,7 +462,9 @@ class RoomSessionRepository(
                     faceDownMs = s.faceDownMs,
                     focusMs = s.focusMs,
                     checkCount = s.checkCount,
-                    earphoneMs = s.earphoneMs
+                    earphoneMs = s.earphoneMs,
+                    hasStretchMission = stretch != null,
+                    photoState = pState
                 )
             }
 
@@ -461,7 +483,9 @@ class RoomSessionRepository(
                     faceDownMs = s.faceDownMs,
                     focusMs = s.focusMs,
                     checkCount = s.checkCount,
-                    earphoneMs = s.earphoneMs
+                    earphoneMs = s.earphoneMs,
+                    hasStretchMission = entry.stretchMission != null,
+                    photoState = entry.photoState
                 )
             }
             val backupStartAts = backupSummaries.map { it.startAt }.toSet()
@@ -484,14 +508,18 @@ class RoomSessionRepository(
                                 dao.insertSessionWithDetails(
                                     session = sessionWithDetailFlag,
                                     events = entry.events,
-                                    deviceStates = entry.deviceStates
+                                    deviceStates = entry.deviceStates,
+                                    stretchMission = entry.stretchMission,
+                                    photoState = entry.photoState
                                 )
                             }
                         } else {
                             dao.insertSessionWithDetails(
                                 session = sessionWithDetailFlag,
                                 events = entry.events,
-                                deviceStates = entry.deviceStates
+                                deviceStates = entry.deviceStates,
+                                stretchMission = entry.stretchMission,
+                                photoState = entry.photoState
                             )
                         }
                     }
@@ -515,11 +543,20 @@ class RoomSessionRepository(
                             )
                         }
 
+                        val stretchMission = dao.getStretchMission(session.id)
+                        val photoState = when {
+                            session.photoUri == "SKIPPED" -> "SKIPPED"
+                            !session.photoUri.isNullOrEmpty() -> "TAKEN"
+                            else -> "NONE"
+                        }
+
                         remote.uploadSession(
                             uid = uid,
                             session = session,
                             events = eventsWithUsages,
                             deviceStates = deviceStates,
+                            stretchMission = stretchMission,
+                            photoState = photoState,
                             hasDetails = session.hasDetails
                         )
                     }
@@ -553,14 +590,18 @@ class RoomSessionRepository(
                             dao.insertSessionDetailsForSessionId(
                                 sessionId = localSession.id,
                                 events = backupEntry.events,
-                                deviceStates = backupEntry.deviceStates
+                                deviceStates = backupEntry.deviceStates,
+                                stretchMission = backupEntry.stretchMission,
+                                photoState = backupEntry.photoState
                             )
                         }
                     } else {
                         dao.insertSessionDetailsForSessionId(
                             sessionId = localSession.id,
                             events = backupEntry.events,
-                            deviceStates = backupEntry.deviceStates
+                            deviceStates = backupEntry.deviceStates,
+                            stretchMission = backupEntry.stretchMission,
+                            photoState = backupEntry.photoState
                         )
                     }
                 }
@@ -581,6 +622,12 @@ class RoomSessionRepository(
 
     override suspend fun saveStretchMission(mission: StretchMissionEntity) {
         dao.insertStretchMission(mission)
+        val remote = backupRemote ?: return
+        val uid = authRepository?.currentUserId() ?: return
+        val session = dao.getSessionById(mission.sessionId) ?: return
+        if (!session.isSample) {
+            backupScope.launch { uploadWithState(uid, session) }
+        }
     }
 
     override suspend fun getStretchMission(sessionId: Long): StretchMissionEntity? {

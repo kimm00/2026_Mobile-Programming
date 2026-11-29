@@ -9,7 +9,9 @@ data class LocalSessionSummary(
     val faceDownMs: Long,
     val focusMs: Long,
     val checkCount: Int,
-    val earphoneMs: Long
+    val earphoneMs: Long,
+    val hasStretchMission: Boolean = false,
+    val photoState: String = "NONE"
 ) {
     val hasFullSummary: Boolean
         get() = longestFocusMs > 0L || phoneUseMs > 0L || unlockOnlyCount > 0 || faceDownMs > 0L || focusMs > 0L || checkCount > 0 || earphoneMs > 0L
@@ -27,7 +29,9 @@ data class BackupSessionSummary(
     val faceDownMs: Long,
     val focusMs: Long,
     val checkCount: Int,
-    val earphoneMs: Long
+    val earphoneMs: Long,
+    val hasStretchMission: Boolean = false,
+    val photoState: String = "NONE"
 ) {
     val hasAllZeros: Boolean
         get() = longestFocusMs == 0L && phoneUseMs == 0L && unlockOnlyCount == 0 && faceDownMs == 0L && focusMs == 0L && checkCount == 0 && earphoneMs == 0L
@@ -70,8 +74,10 @@ object SessionSyncCalculator {
 
             val summaryReuploadNeeded = !backup.hasFullSummary && local.hasFullSummary
             val detailReuploadNeeded = !backup.hasDetails && local.hasDetails
+            val stretchReuploadNeeded = local.hasStretchMission && !backup.hasStretchMission
+            val photoStateReuploadNeeded = local.photoState != backup.photoState
 
-            summaryReuploadNeeded || detailReuploadNeeded
+            summaryReuploadNeeded || detailReuploadNeeded || stretchReuploadNeeded || photoStateReuploadNeeded
         }.sorted()
 
         val toUpdateLocal = effectiveLocalAts.filter { startAt ->
