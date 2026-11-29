@@ -32,12 +32,22 @@ data class BackupDeviceState(
     val endAt: Long?
 )
 
+data class BackupStretchMission(
+    val result: String,
+    val doneReps: Int,
+    val targetReps: Int,
+    val startedAt: Long,
+    val endedAt: Long?
+)
+
 data class BackupSessionEntry(
     val session: SessionEntity,
     val hasFullSummary: Boolean,
     val hasDetails: Boolean = false,
     val events: List<BackupPhoneEvent> = emptyList(),
-    val deviceStates: List<BackupDeviceState> = emptyList()
+    val deviceStates: List<BackupDeviceState> = emptyList(),
+    val stretchMission: BackupStretchMission? = null,
+    val photoState: String = "NONE"
 )
 
 class SessionBackupRemote(
@@ -48,6 +58,8 @@ class SessionBackupRemote(
         session: SessionEntity,
         events: List<PhoneEventWithUsages> = emptyList(),
         deviceStates: List<DeviceStateEntity> = emptyList(),
+        stretchMission: com.example.focustrace.data.db.entity.StretchMissionEntity? = null,
+        photoState: String = "NONE",
         hasDetails: Boolean = true
     ): Boolean {
         val eventsData = events.map { eventWithUsages ->
@@ -77,6 +89,16 @@ class SessionBackupRemote(
             )
         }
 
+        val stretchMissionMap = stretchMission?.let { sm ->
+            hashMapOf(
+                "result" to sm.result,
+                "doneReps" to sm.doneReps,
+                "targetReps" to sm.targetReps,
+                "startedAt" to sm.startedAt,
+                "endedAt" to sm.endedAt
+            )
+        }
+
         val data = hashMapOf(
             "subject" to session.subject,
             "plan" to session.plan,
@@ -99,6 +121,8 @@ class SessionBackupRemote(
             "hasDetails" to hasDetails,
             "events" to eventsData,
             "deviceStates" to deviceStatesData,
+            "stretchMission" to stretchMissionMap,
+            "photoState" to photoState,
             "backedUpAt" to FieldValue.serverTimestamp()
         )
 
@@ -163,6 +187,17 @@ class SessionBackupRemote(
                                 val faceDownMs = doc.getLong("faceDownMs") ?: 0L
 
                                 val hasDetails = doc.getBoolean("hasDetails") ?: false
+                                val photoState = doc.getString("photoState") ?: "NONE"
+                                val rawSm = doc.get("stretchMission") as? Map<*, *>
+                                val stretchMission = rawSm?.let { sm ->
+                                    BackupStretchMission(
+                                        result = sm["result"] as? String ?: "SUCCESS",
+                                        doneReps = (sm["doneReps"] as? Number)?.toInt() ?: 10,
+                                        targetReps = (sm["targetReps"] as? Number)?.toInt() ?: 10,
+                                        startedAt = (sm["startedAt"] as? Number)?.toLong() ?: 0L,
+                                        endedAt = (sm["endedAt"] as? Number)?.toLong()
+                                    )
+                                }
 
                                 val eventsList = mutableListOf<BackupPhoneEvent>()
                                 if (hasDetails) {
@@ -260,7 +295,9 @@ class SessionBackupRemote(
                                         hasFullSummary = hasFullSummary,
                                         hasDetails = hasDetails,
                                         events = eventsList,
-                                        deviceStates = deviceStatesList
+                                        deviceStates = deviceStatesList,
+                                        stretchMission = stretchMission,
+                                        photoState = photoState
                                     )
                                 )
                             } catch (e: Exception) {

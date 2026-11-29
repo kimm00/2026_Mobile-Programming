@@ -231,16 +231,32 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 binding.tvPhotoStatusNote.text = getString(R.string.photo_status_skipped)
                 binding.btnAddPhoto.visibility = View.GONE
             }
+            photoUri == "REMOTE" -> {
+                binding.tvSkipPhoto.visibility = View.GONE
+                binding.ivCompletionPhoto.visibility = View.GONE
+                binding.btnSharePhoto.visibility = View.GONE
+                binding.tvPhotoStatusNote.text = "The photo is on the device that took it"
+                binding.btnAddPhoto.visibility = View.GONE
+            }
             !photoUri.isNullOrEmpty() -> {
                 binding.tvSkipPhoto.visibility = View.GONE
-                binding.tvPhotoStatusNote.text = getString(R.string.photo_card_status_saved)
-                if (isHistoricalView) {
+                val path = try { Uri.parse(photoUri).path } catch (e: Exception) { null }
+                val file = if (path != null) java.io.File(path) else null
+                if (isHistoricalView && (file == null || !file.exists())) {
+                    binding.ivCompletionPhoto.visibility = View.GONE
+                    binding.btnSharePhoto.visibility = View.GONE
+                    binding.tvPhotoStatusNote.text = "The photo is on the device that took it"
                     binding.btnAddPhoto.visibility = View.GONE
                 } else {
-                    binding.btnAddPhoto.text = getString(R.string.photo_button_change)
-                    binding.btnAddPhoto.isEnabled = true
+                    binding.tvPhotoStatusNote.text = getString(R.string.photo_card_status_saved)
+                    if (isHistoricalView) {
+                        binding.btnAddPhoto.visibility = View.GONE
+                    } else {
+                        binding.btnAddPhoto.text = getString(R.string.photo_button_change)
+                        binding.btnAddPhoto.isEnabled = true
+                    }
+                    displayPhoto(Uri.parse(photoUri))
                 }
-                displayPhoto(Uri.parse(photoUri))
             }
             else -> {
                 if (isHistoricalView) {
@@ -1187,7 +1203,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 binding.cardStretchMission.visibility = View.GONE
                 return@launch
             }
-
+            binding.cardStretchMission.visibility = View.VISIBLE
+            updateStretchUi(StretchMotionDetector.MissionState.NOT_STARTED, 0, 0L, 0f)
+            updateBackAndNavigationState()
             if (linearAccelerationSensor == null) {
                 binding.tvStretchStatus.text = "This device does not support the stretching mission."
                 binding.btnStartStretch.isEnabled = false

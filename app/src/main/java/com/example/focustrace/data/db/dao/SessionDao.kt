@@ -230,11 +230,20 @@ abstract class SessionDao {
     @Query("DELETE FROM sessions WHERE startAt IN (:startAts)")
     abstract suspend fun deleteSessionsByStartAts(startAts: List<Long>)
 
+    @Query("DELETE FROM sessions")
+    abstract suspend fun deleteAllSessions()
+
+    @Query("DELETE FROM ai_insights")
+    abstract suspend fun deleteAllAiInsights()
+
     @Query("DELETE FROM phone_events WHERE sessionId = :sessionId")
     abstract suspend fun deletePhoneEventsForSessionId(sessionId: Long)
 
     @Query("DELETE FROM device_states WHERE sessionId = :sessionId")
     abstract suspend fun deleteDeviceStatesForSessionId(sessionId: Long)
+
+    @Query("DELETE FROM stretch_missions WHERE sessionId = :sessionId")
+    abstract suspend fun deleteStretchMissionForSessionId(sessionId: Long)
 
     @Query("UPDATE sessions SET longestFocusMs = :longestFocusMs, phoneUseMs = :phoneUseMs, unlockOnlyCount = :unlockOnlyCount, faceDownMs = :faceDownMs, focusMs = :focusMs, checkCount = :checkCount, earphoneMs = :earphoneMs WHERE startAt = :startAt")
     abstract suspend fun updateSessionSummaryByStartAt(
@@ -298,11 +307,13 @@ abstract class SessionDao {
     open suspend fun insertSessionWithDetails(
         session: SessionEntity,
         events: List<BackupPhoneEvent>,
-        deviceStates: List<BackupDeviceState>
+        deviceStates: List<BackupDeviceState>,
+        stretchMission: com.example.focustrace.data.remote.BackupStretchMission? = null,
+        photoState: String = "NONE"
     ) {
         val sessionId = insertSession(session)
         if (sessionId > 0L) {
-            insertSessionDetailsForSessionId(sessionId, events, deviceStates, hasDetails = session.hasDetails)
+            insertSessionDetailsForSessionId(sessionId, events, deviceStates, stretchMission, photoState, hasDetails = session.hasDetails)
         }
     }
 
@@ -311,10 +322,38 @@ abstract class SessionDao {
         sessionId: Long,
         events: List<BackupPhoneEvent>,
         deviceStates: List<BackupDeviceState>,
+        stretchMission: com.example.focustrace.data.remote.BackupStretchMission? = null,
+        photoState: String = "NONE",
         hasDetails: Boolean = true
     ) {
         deletePhoneEventsForSessionId(sessionId)
         deleteDeviceStatesForSessionId(sessionId)
+        deleteStretchMissionForSessionId(sessionId)
+
+        val session = getSessionById(sessionId)
+        if (session != null && session.photoUri.isNullOrEmpty()) {
+            val newPhotoUri = when (photoState) {
+                "TAKEN" -> "REMOTE"
+                "SKIPPED" -> "SKIPPED"
+                else -> null
+            }
+            if (newPhotoUri != null) {
+                updateSessionPhoto(sessionId, newPhotoUri)
+            }
+        }
+
+        if (stretchMission != null) {
+            insertStretchMission(
+                StretchMissionEntity(
+                    sessionId = sessionId,
+                    startedAt = stretchMission.startedAt,
+                    endedAt = stretchMission.endedAt,
+                    targetReps = stretchMission.targetReps,
+                    doneReps = stretchMission.doneReps,
+                    result = stretchMission.result
+                )
+            )
+        }
 
         for (bEvent in events) {
             val eventEntity = PhoneEventEntity(

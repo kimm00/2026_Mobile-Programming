@@ -313,6 +313,14 @@
     <string name="report_early_stop_reasons">Early Stop reasons</string>
     <string name="report_focus_time_by_week">Focus time by week</string>
 
+    <!-- Sign Out -->
+    <string name="sign_out_running_session_error">End your session before signing out</string>
+    <string name="sign_out_dialog_message">Sign out? Records on this phone will be removed. Session summaries backed up to your account come back when you sign in again; timelines, notes, and photos stay only on this phone.</string>
+    <string name="sign_out_sync_failed_message">Some sessions are not backed up yet. Sign out anyway?</string>
+    <string name="sign_out_confirm">Sign out</string>
+    <string name="sign_out_anyway">Sign out anyway</string>
+    <string name="cancel">Cancel</string>
+
     <!-- Custom Calendar View -->
     <string name="calendar_weekday_sun">S</string>
     <string name="calendar_weekday_mon">M</string>
