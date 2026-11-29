@@ -20,22 +20,27 @@ object AppUsageViewHelper {
     fun bindAppUsages(
         container: LinearLayout,
         appUsages: List<AppUsageStat>,
-        packageManager: PackageManager
+        packageManager: PackageManager,
+        hasUnrestoredDetails: Boolean = false
     ) {
         container.removeAllViews()
 
+        val density = container.resources.displayMetrics.density
+        fun dp(value: Int): Int = (value * density).toInt()
+
         if (appUsages.isEmpty()) {
             val emptyView = TextView(container.context).apply {
-                text = "No non-allowed apps used."
+                text = if (hasUnrestoredDetails) {
+                    "Detailed app usages for past sessions are not available."
+                } else {
+                    "No non-allowed apps used."
+                }
                 textSize = 13f
                 setTextColor(Color.parseColor("#708264"))
             }
             container.addView(emptyView)
             return
         }
-
-        val density = container.resources.displayMetrics.density
-        fun dp(value: Int): Int = (value * density).toInt()
 
         val textColor = Color.parseColor("#45593A")
         val maxDistractionMs = appUsages.filter { !it.isAllowed }.maxOfOrNull { it.totalDurationMs }?.coerceAtLeast(1L) ?: 1L
@@ -173,6 +178,16 @@ object AppUsageViewHelper {
             }
 
             container.addView(row)
+        }
+
+        if (hasUnrestoredDetails) {
+            val noteView = TextView(container.context).apply {
+                text = "* Detailed app usages for some past sessions are unavailable."
+                textSize = 11f
+                setTextColor(Color.parseColor("#708264"))
+                setPadding(0, dp(8), 0, 0)
+            }
+            container.addView(noteView)
         }
     }
 }

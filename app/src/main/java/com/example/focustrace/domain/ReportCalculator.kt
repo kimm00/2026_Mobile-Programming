@@ -110,6 +110,11 @@ class ReportCalculator(
         // 8. Early stop reason counts
         val earlyStopReasons = calculateEarlyStopReasons(finishedSessions)
 
+        // 9. Check if any session in this period has unrestored details
+        val hasUnrestoredDetails = finishedSessions.any { session ->
+            !session.hasDetails || ((session.phoneUseMs > 0L || session.checkCount > 0) && periodPhoneEvents.none { it.sessionId == session.id })
+        }
+
         return PeriodReportData(
             periodType = periodType,
             periodStart = periodStart,
@@ -123,7 +128,8 @@ class ReportCalculator(
             earlyStopReasons = earlyStopReasons,
             sessions = finishedSessions,
             phoneEvents = periodPhoneEvents,
-            previousSummary = previousSummary
+            previousSummary = previousSummary,
+            hasUnrestoredDetails = hasUnrestoredDetails
         )
     }
 

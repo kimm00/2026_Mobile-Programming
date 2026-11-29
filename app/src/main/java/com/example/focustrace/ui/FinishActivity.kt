@@ -25,10 +25,9 @@ import com.example.focustrace.data.db.entity.SessionEntity
 import com.example.focustrace.data.repo.JournalRepository
 import com.example.focustrace.data.repo.SessionRepository
 import com.example.focustrace.databinding.ActivityFinishBinding
-import com.example.focustrace.databinding.BottomSheetPhotoSourceBinding
 import com.example.focustrace.journalRepository
 import com.example.focustrace.sessionRepository
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,7 +47,6 @@ import android.os.Vibrator
 import com.example.focustrace.mission.StretchMotionDetector
 import com.example.focustrace.data.db.entity.StretchMissionEntity
 import com.example.focustrace.data.db.entity.AppUsageEntity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.example.focustrace.data.repo.BackupState
 import java.util.Locale
@@ -57,12 +55,15 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     companion object {
         const val EXTRA_SESSION_ID = "extra_session_id"
+        const val EXTRA_IS_HISTORICAL = "extra_is_historical"
+
         // Debug test flag to force sensor unavailable in emulator/debug builds (set to false after testing)
         private const val FORCE_SENSOR_UNAVAILABLE_FOR_TEST = false
         private const val KEY_MISSION_FINISHED = "key_mission_finished"
         private const val KEY_CHOSEN_SKIP = "key_chosen_skip"
         private const val KEY_CHOSEN_PHOTO_SKIP = "key_chosen_photo_skip"
         private const val KEY_SHOWN_BACKUP_STATE = "key_shown_backup_state"
+        private const val KEY_IS_HISTORICAL = "key_is_historical"
     }
 
     private lateinit var binding: ActivityFinishBinding
@@ -71,6 +72,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     private var savedPostId: String? = null
 
     private var targetSessionId: Long = -1L
+    private var isHistoricalView: Boolean = false
     private var currentSession: SessionEntity? = null
     private var missionFinishedOrExited = false
     private var hasChosenSkip = false
@@ -222,29 +224,40 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     private fun updatePhotoUi(photoUri: String?) {
         when {
-            photoUri == "SKIPPED" || hasChosenPhotoSkip -> {
+            photoUri == "SKIPPED" || (!isHistoricalView && hasChosenPhotoSkip) -> {
                 binding.tvSkipPhoto.visibility = View.GONE
                 binding.ivCompletionPhoto.visibility = View.GONE
                 binding.btnSharePhoto.visibility = View.GONE
                 binding.tvPhotoStatusNote.text = getString(R.string.photo_status_skipped)
-                binding.btnAddPhoto.text = getString(R.string.photo_button_skipped)
-                binding.btnAddPhoto.isEnabled = false
+                binding.btnAddPhoto.visibility = View.GONE
             }
             !photoUri.isNullOrEmpty() -> {
                 binding.tvSkipPhoto.visibility = View.GONE
                 binding.tvPhotoStatusNote.text = getString(R.string.photo_card_status_saved)
-                binding.btnAddPhoto.text = getString(R.string.photo_button_change)
-                binding.btnAddPhoto.isEnabled = true
+                if (isHistoricalView) {
+                    binding.btnAddPhoto.visibility = View.GONE
+                } else {
+                    binding.btnAddPhoto.text = getString(R.string.photo_button_change)
+                    binding.btnAddPhoto.isEnabled = true
+                }
                 displayPhoto(Uri.parse(photoUri))
             }
             else -> {
-                binding.tvSkipPhoto.visibility = View.VISIBLE
-                binding.tvSkipPhoto.isEnabled = true
-                binding.ivCompletionPhoto.visibility = View.GONE
-                binding.btnSharePhoto.visibility = View.GONE
-                binding.tvPhotoStatusNote.text = ""
-                binding.btnAddPhoto.text = getString(R.string.photo_button_add)
-                binding.btnAddPhoto.isEnabled = true
+                if (isHistoricalView) {
+                    binding.tvSkipPhoto.visibility = View.GONE
+                    binding.btnAddPhoto.visibility = View.GONE
+                    binding.ivCompletionPhoto.visibility = View.GONE
+                    binding.btnSharePhoto.visibility = View.GONE
+                    binding.tvPhotoStatusNote.text = "No photo recorded"
+                } else {
+                    binding.tvSkipPhoto.visibility = View.VISIBLE
+                    binding.tvSkipPhoto.isEnabled = true
+                    binding.ivCompletionPhoto.visibility = View.GONE
+                    binding.btnSharePhoto.visibility = View.GONE
+                    binding.tvPhotoStatusNote.text = ""
+                    binding.btnAddPhoto.text = getString(R.string.photo_button_add)
+                    binding.btnAddPhoto.isEnabled = true
+                }
             }
         }
         updateBackAndNavigationState()
@@ -351,6 +364,12 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             hasChosenSkip = savedInstanceState.getBoolean(KEY_CHOSEN_SKIP, false)
             hasChosenPhotoSkip = savedInstanceState.getBoolean(KEY_CHOSEN_PHOTO_SKIP, false)
             shownBackupState = savedInstanceState.getString(KEY_SHOWN_BACKUP_STATE)
+            isHistoricalView = savedInstanceState.getBoolean(KEY_IS_HISTORICAL, false)
+        }
+
+        targetSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
+        if (!isHistoricalView) {
+            isHistoricalView = intent.getBooleanExtra(EXTRA_IS_HISTORICAL, false)
         }
 
         backPressedCallback = object : OnBackPressedCallback(true) {
@@ -365,7 +384,6 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         }
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
 
-        targetSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
         if (targetSessionId > 0L) {
             observeBackup(targetSessionId)
         }
@@ -384,6 +402,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         outState.putBoolean(KEY_CHOSEN_SKIP, hasChosenSkip)
         outState.putBoolean(KEY_CHOSEN_PHOTO_SKIP, hasChosenPhotoSkip)
         outState.putString(KEY_SHOWN_BACKUP_STATE, shownBackupState)
+        outState.putBoolean(KEY_IS_HISTORICAL, isHistoricalView)
     }
 
     private fun observeBackup(sessionId: Long) {
@@ -523,14 +542,18 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         }
 
         binding.btnDone.setOnClickListener {
-            if (isNavigationAllowed()) {
-                val intent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                startActivity(intent)
+            if (isHistoricalView) {
                 finish()
             } else {
-                showNavigationBlockedMessage()
+                if (isNavigationAllowed()) {
+                    val intent = Intent(this, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                    startActivity(intent)
+                    finish()
+                } else {
+                    showNavigationBlockedMessage()
+                }
             }
         }
     }
@@ -545,6 +568,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 val recent = recentSessions.firstOrNull { it.status != "RUNNING" }
                 if (recent != null) {
                     targetSessionId = recent.id
+                    isHistoricalView = true
                 }
             }
 
@@ -652,7 +676,6 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
         // F-12 Stretching Mission (Only if COMPLETED)
         if (session.status == "COMPLETED") {
-            binding.cardStretchMission.visibility = View.VISIBLE
             setupStretchMission(session.id)
         } else {
             binding.cardStretchMission.visibility = View.GONE
@@ -698,6 +721,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         bar.visibility = View.VISIBLE
 
         val totalMs = end - start
+
         binding.tvTimelineMiddle.text = formatTimelineMinutes(totalMs / 2)
         binding.tvTimelineEnd.text = "${formatTimelineMinutes(totalMs)} min"
 
@@ -1106,13 +1130,15 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        stretchDetector?.resume()
-        if (stretchDetector?.missionState == StretchMotionDetector.MissionState.IN_PROGRESS) {
-            linearAccelerationSensor?.let { sensor ->
-                sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
+        if (!isHistoricalView) {
+            stretchDetector?.resume()
+            if (stretchDetector?.missionState == StretchMotionDetector.MissionState.IN_PROGRESS) {
+                linearAccelerationSensor?.let { sensor ->
+                    sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
+                }
+                stretchHandler.removeCallbacks(stretchTimerRunnable)
+                stretchHandler.post(stretchTimerRunnable)
             }
-            stretchHandler.removeCallbacks(stretchTimerRunnable)
-            stretchHandler.post(stretchTimerRunnable)
         }
     }
 
@@ -1139,6 +1165,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 repository.getStretchMission(sessionId)
             }
             if (existing != null) {
+                binding.cardStretchMission.visibility = View.VISIBLE
                 lastVibratedCount = existing.doneReps
                 binding.tvStretchCount.text = "${existing.doneReps} / ${existing.targetReps}"
                 binding.progressStretch.progress = existing.doneReps
@@ -1150,9 +1177,14 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                     else -> "Mission Ended"
                 }
                 binding.btnStartStretch.isEnabled = false
-                binding.tvSkipStretch.isEnabled = false
+                binding.tvSkipStretch.visibility = View.GONE
                 missionFinishedOrExited = true
                 updateBackAndNavigationState()
+                return@launch
+            }
+
+            if (isHistoricalView) {
+                binding.cardStretchMission.visibility = View.GONE
                 return@launch
             }
 
@@ -1162,6 +1194,8 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
                 binding.tvSkipStretch.isEnabled = true
             }
         }
+
+        if (isHistoricalView) return
 
         stretchDetector = StretchMotionDetector(
             targetCount = 10,
@@ -1315,6 +1349,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun isNavigationAllowed(): Boolean {
+        if (isHistoricalView) {
+            return true
+        }
         return isStretchDecided() && isPhotoDecided()
     }
 

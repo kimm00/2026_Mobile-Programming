@@ -72,7 +72,8 @@ class RoomReportRepository(
                 phoneUseMs = entity.phoneUseMs,
                 checkCount = entity.checkCount,
                 unlockOnlyCount = entity.unlockOnlyCount,
-                longestFocusMs = entity.longestFocusMs
+                longestFocusMs = entity.longestFocusMs,
+                hasDetails = entity.hasDetails
             )
         }
 
@@ -127,7 +128,8 @@ class RoomReportRepository(
                     phoneUseMs = entity.phoneUseMs,
                     checkCount = entity.checkCount,
                     unlockOnlyCount = entity.unlockOnlyCount,
-                    longestFocusMs = entity.longestFocusMs
+                    longestFocusMs = entity.longestFocusMs,
+                    hasDetails = entity.hasDetails
                 )
             }
             ReportCalculator(zoneId).calculateSummary(prevReportSessions)
@@ -154,6 +156,8 @@ class RoomReportRepository(
     ): Flow<PeriodReportData> {
         val dao = database.sessionDao()
         val sessionsFlow = dao.observeSessionsByPeriod(periodStart, periodEnd)
+        val eventsFlow = dao.observeEventsByPeriod(periodStart, periodEnd)
+        val usagesFlow = dao.observeUsagesByPeriod(periodStart, periodEnd)
 
         val prevBounds = if (periodType == PeriodType.WEEK || periodType == PeriodType.MONTH) {
             if (periodType == PeriodType.WEEK) {
@@ -173,11 +177,7 @@ class RoomReportRepository(
             flowOf(emptyList())
         }
 
-        return combine(sessionsFlow, prevSessionsFlow) { sessions, prevSessions ->
-            val ids = sessions.map { it.id }
-            val events = if (ids.isEmpty()) emptyList() else dao.getEventsBySessionIds(ids)
-            val usages = if (ids.isEmpty()) emptyList() else dao.getUsagesBySessionIds(ids)
-
+        return combine(sessionsFlow, prevSessionsFlow, eventsFlow, usagesFlow) { sessions, prevSessions, events, usages ->
             val reportSessions = sessions.map { entity ->
                 ReportSession(
                     id = entity.id,
@@ -195,7 +195,8 @@ class RoomReportRepository(
                     phoneUseMs = entity.phoneUseMs,
                     checkCount = entity.checkCount,
                     unlockOnlyCount = entity.unlockOnlyCount,
-                    longestFocusMs = entity.longestFocusMs
+                    longestFocusMs = entity.longestFocusMs,
+                    hasDetails = entity.hasDetails
                 )
             }
 
@@ -241,7 +242,8 @@ class RoomReportRepository(
                     phoneUseMs = entity.phoneUseMs,
                     checkCount = entity.checkCount,
                     unlockOnlyCount = entity.unlockOnlyCount,
-                    longestFocusMs = entity.longestFocusMs
+                    longestFocusMs = entity.longestFocusMs,
+                    hasDetails = entity.hasDetails
                 )
             }
 

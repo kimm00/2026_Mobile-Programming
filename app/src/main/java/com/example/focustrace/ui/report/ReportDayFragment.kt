@@ -106,7 +106,8 @@ class ReportDayFragment : Fragment() {
         AppUsageViewHelper.bindAppUsages(
             binding.layoutAppUsagesContainer,
             report.topAppUsages,
-            requireContext().packageManager
+            requireContext().packageManager,
+            report.hasUnrestoredDetails
         )
     }
 
@@ -163,6 +164,7 @@ class ReportDayFragment : Fragment() {
             itemBinding.root.setOnClickListener {
                 val intent = Intent(requireContext(), FinishActivity::class.java).apply {
                     putExtra(FinishActivity.EXTRA_SESSION_ID, session.id)
+                    putExtra(FinishActivity.EXTRA_IS_HISTORICAL, true)
                 }
                 startActivity(intent)
             }

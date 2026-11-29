@@ -116,7 +116,8 @@ class ReportMonthFragment : Fragment() {
         AppUsageViewHelper.bindAppUsages(
             binding.layoutAppUsagesContainer,
             report.topAppUsages,
-            requireContext().packageManager
+            requireContext().packageManager,
+            report.hasUnrestoredDetails
         )
 
         // Early Stop Reasons Card
