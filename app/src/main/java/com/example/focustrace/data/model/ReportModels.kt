@@ -32,7 +32,8 @@ data class ReportSession(
     val phoneUseMs: Long = 0L,
     val checkCount: Int = 0,
     val unlockOnlyCount: Int = 0,
-    val longestFocusMs: Long = 0L
+    val longestFocusMs: Long = 0L,
+    val hasDetails: Boolean = true
 )
 
 /**
@@ -137,5 +138,6 @@ data class PeriodReportData(
     val earlyStopReasons: List<EarlyStopReasonStat>,
     val sessions: List<ReportSession> = emptyList(),
     val phoneEvents: List<ReportPhoneEvent> = emptyList(),
-    val previousSummary: FocusSummary? = null
+    val previousSummary: FocusSummary? = null,
+    val hasUnrestoredDetails: Boolean = false
 )

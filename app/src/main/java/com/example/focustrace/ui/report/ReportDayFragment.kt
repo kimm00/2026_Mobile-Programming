@@ -106,7 +106,8 @@ class ReportDayFragment : Fragment() {
         AppUsageViewHelper.bindAppUsages(
             binding.layoutAppUsagesContainer,
             report.topAppUsages,
-            requireContext().packageManager
+            requireContext().packageManager,
+            report.hasUnrestoredDetails
         )
     }
 
