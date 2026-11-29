@@ -135,6 +135,7 @@ class ReportActivity : AppCompatActivity() {
             onSessionClick = { session ->
                 val intent = Intent(this, FinishActivity::class.java).apply {
                     putExtra(FinishActivity.EXTRA_SESSION_ID, session.id)
+                    putExtra(FinishActivity.EXTRA_IS_HISTORICAL, true)
                 }
                 startActivity(intent)
             },
