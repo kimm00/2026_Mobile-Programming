@@ -672,10 +672,16 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             binding.etReflection.setText(session.stopMemo)
         }
 
-        if (session.photoUri == "SKIPPED") {
-            hasChosenPhotoSkip = true
+        // F-08 Completion Photo (Only if COMPLETED)
+        if (session.status == "COMPLETED") {
+            binding.cardPhotoVerification.visibility = View.VISIBLE
+            if (session.photoUri == "SKIPPED") {
+                hasChosenPhotoSkip = true
+            }
+            updatePhotoUi(session.photoUri)
+        } else {
+            binding.cardPhotoVerification.visibility = View.GONE
         }
-        updatePhotoUi(session.photoUri)
 
         // Timeline Summary
         bindTimeline(session, usages)
@@ -1354,6 +1360,9 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun isPhotoDecided(): Boolean {
+        if (binding.cardPhotoVerification.visibility != View.VISIBLE) {
+            return true
+        }
         if (hasChosenPhotoSkip) return true
         val uri = currentSession?.photoUri
         return !uri.isNullOrEmpty()
