@@ -61,6 +61,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         private const val FORCE_SENSOR_UNAVAILABLE_FOR_TEST = false
         private const val KEY_MISSION_FINISHED = "key_mission_finished"
         private const val KEY_CHOSEN_SKIP = "key_chosen_skip"
+        private const val KEY_PHOTO_FINISHED = "key_photo_finished"
         private const val KEY_CHOSEN_PHOTO_SKIP = "key_chosen_photo_skip"
         private const val KEY_SHOWN_BACKUP_STATE = "key_shown_backup_state"
         private const val KEY_IS_HISTORICAL = "key_is_historical"
@@ -76,6 +77,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     private var currentSession: SessionEntity? = null
     private var missionFinishedOrExited = false
     private var hasChosenSkip = false
+    private var photoFinishedOrExited = false
     private var hasChosenPhotoSkip = false
     private var shownBackupState: String? = null
     private lateinit var backPressedCallback: OnBackPressedCallback
@@ -196,6 +198,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
 
     private fun savePhotoSkip() {
         hasChosenPhotoSkip = true
+        photoFinishedOrExited = true
         val sessionId = targetSessionId
         if (sessionId > 0L) {
             lifecycleScope.launch {
@@ -214,6 +217,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     private fun saveAndDisplayPhoto(uri: Uri) {
         val sessionId = targetSessionId
         if (sessionId <= 0L) return
+        photoFinishedOrExited = true
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
                 repository.savePhoto(sessionId, uri.toString())
@@ -378,6 +382,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         if (savedInstanceState != null) {
             missionFinishedOrExited = savedInstanceState.getBoolean(KEY_MISSION_FINISHED, false)
             hasChosenSkip = savedInstanceState.getBoolean(KEY_CHOSEN_SKIP, false)
+            photoFinishedOrExited = savedInstanceState.getBoolean(KEY_PHOTO_FINISHED, false)
             hasChosenPhotoSkip = savedInstanceState.getBoolean(KEY_CHOSEN_PHOTO_SKIP, false)
             shownBackupState = savedInstanceState.getString(KEY_SHOWN_BACKUP_STATE)
             isHistoricalView = savedInstanceState.getBoolean(KEY_IS_HISTORICAL, false)
@@ -416,6 +421,7 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_MISSION_FINISHED, missionFinishedOrExited)
         outState.putBoolean(KEY_CHOSEN_SKIP, hasChosenSkip)
+        outState.putBoolean(KEY_PHOTO_FINISHED, photoFinishedOrExited)
         outState.putBoolean(KEY_CHOSEN_PHOTO_SKIP, hasChosenPhotoSkip)
         outState.putString(KEY_SHOWN_BACKUP_STATE, shownBackupState)
         outState.putBoolean(KEY_IS_HISTORICAL, isHistoricalView)
@@ -648,7 +654,12 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
         val dispPhoneMins = nonAllowedAppSeconds / 60L
         val dispPhoneSecs = nonAllowedAppSeconds % 60L
 
-        binding.tvHeroHeading.text = if (session.status == "COMPLETED") "Nice work!" else "Session Ended"
+        val isCompleted = session.status == "COMPLETED"
+        binding.ivHeroMascot.setImageResource(
+            if (isCompleted) R.drawable.ic_trace_finish_stone else R.drawable.ic_trace_distracted_stone
+        )
+
+        binding.tvHeroHeading.text = if (isCompleted) "Nice work!" else "Session Ended"
         binding.tvHeroSubtext.text = "You stayed focused for ${formatLongFocusedText(session.focusMs)}."
 
         binding.tvStatusBadge.text = when (session.status) {
@@ -672,10 +683,19 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
             binding.etReflection.setText(session.stopMemo)
         }
 
-        if (session.photoUri == "SKIPPED") {
-            hasChosenPhotoSkip = true
+        // F-08 Completion Photo (Only if COMPLETED)
+        if (session.status == "COMPLETED") {
+            binding.cardPhotoVerification.visibility = View.VISIBLE
+            if (session.photoUri == "SKIPPED") {
+                hasChosenPhotoSkip = true
+                photoFinishedOrExited = true
+            } else if (!session.photoUri.isNullOrEmpty()) {
+                photoFinishedOrExited = true
+            }
+            updatePhotoUi(session.photoUri)
+        } else {
+            binding.cardPhotoVerification.visibility = View.GONE
         }
-        updatePhotoUi(session.photoUri)
 
         // Timeline Summary
         bindTimeline(session, usages)
@@ -1354,9 +1374,10 @@ class FinishActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun isPhotoDecided(): Boolean {
-        if (hasChosenPhotoSkip) return true
-        val uri = currentSession?.photoUri
-        return !uri.isNullOrEmpty()
+        if (binding.cardPhotoVerification.visibility != View.VISIBLE) {
+            return true
+        }
+        return photoFinishedOrExited || hasChosenPhotoSkip
     }
 
     private fun isStretchDecided(): Boolean {
