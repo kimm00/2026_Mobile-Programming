@@ -74,7 +74,7 @@ Prompts refer to these IDs. Build only the feature the prompt names.
 - F-05 Wrap-up & Report: session result, Focus Timeline, reflection; daily/weekly/monthly stats (MPAndroidChart)
 - F-06 AI Insight: Gemini via Firebase AI Logic, rule-based fallback, home recommendation card
 - F-08 Completion photo (CameraX) + share intent
-- F-09 Weekly Report (WorkManager) — stretch goal
+- ~~F-09 Weekly Report (WorkManager) — stretch goal~~
 - F-10 App Widget: start session, remaining time, today's phone checks
 - F-11 Vibration on each stretch — stretch goal
 - F-12 Stretching mission: 10 arm stretches with the accelerometer, skippable
