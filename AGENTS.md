@@ -1,7 +1,7 @@
 # AGENTS.md — FocusTrace
 
 Android app that records phone use during a focus session. **Kotlin + XML Views + Material 3** (no Compose).
-Before coding, read `docs/schema.md` (data) or `DESIGN.md` (UI) when relevant.
+Before coding, read `docs/schema.md` (data) or `README.md` (project info) when relevant.
 
 ## UI
 - Build every screen with an XML layout in res/layout. Do not use Jetpack Compose or create views in Kotlin code.
@@ -12,10 +12,10 @@ Before coding, read `docs/schema.md` (data) or `DESIGN.md` (UI) when relevant.
 ### Packages
 | Package | What goes here |
 |---|---|
-| `ui/` | Activities and screens, including the calendar screen |
+| `ui/` | Activities and screens, including the calendar screen and `report/` subpackage |
 | `data/db/` | Room entities, DAOs, `AppDatabase` |
 | `data/repo/` | Repositories (the only way screens reach data) |
-| `data/remote/` | Firestore clients: personal board, session backup |
+| `data/remote/` | Firestore clients: personal board (Journal), session backup |
 | `data/model/` | Plain data classes for screens and reports (not Room entities) |
 | `domain/` | Pure Kotlin calculations, e.g. `ReportCalculator` |
 | `detection/` | `FocusService`, `EpisodeAnalyzer`, receivers (screen, earphone) |
@@ -53,16 +53,15 @@ Before coding, read `docs/schema.md` (data) or `DESIGN.md` (UI) when relevant.
 - Screens get the repository with `context.sessionRepository` instead of creating one.
 
 ## Dependencies & secrets
-- Allowed: AndroidX, Material 3, Room, WorkManager, Firebase Auth, Credential Manager (Google Sign-In), Firebase AI Logic, Firebase Firestore, MPAndroidChart, CameraX. Ask before adding others.
+- Allowed: AndroidX, Material 3, Room, Firebase Auth, Credential Manager (Google Sign-In), Firebase AI Logic, Firebase Firestore, MPAndroidChart, CameraX. (Note: WorkManager is currently not included/used). Ask before adding others.
 - New permissions (e.g. `BLUETOOTH_CONNECT` for F-17) change the shared manifest. Ask before adding them.
 - Never commit or print keys, tokens, or passwords.
 
 ## Firestore
-- Personal board posts: `users/{uid}/posts`. Each user reads and writes only their own posts.
-- Session backup (upload only): when a session ends and the user is logged in, `endSession` adds one document to `users/{uid}/sessions` with subject, goal, start/end, status, stop reason, focusMs, checkCount, earphoneMs.
-- Restore: only when the local database has no sessions (new phone or reinstall). No other download or sync.
-- Never upload phone_events, app_usages, device_states, plans, reflections, or photos.
-- Deleting a session in the app does not delete its backup.
+- Personal board / Journal posts: `users/{uid}/posts`. Each user reads and writes only their own posts. Linked with local sessions via `journalPostId`.
+- Session backup & sync: when a session ends and the user is logged in, `uploadSession` backs up session metadata and details (including events, app usages, device states, stretch mission, plan, reflection, photo state) to `users/{uid}/sessions`.
+- Restore & Sync: syncs with `users/{uid}/sessions` and deleted session tombstones in `users/{uid}/deleted`.
+- Deleting a session in the app also deletes its Firestore backup via `remote.deleteSessionBackup(uid, startAt)` and writes a tombstone to `users/{uid}/deleted`.
 - Repositories call Firestore through `data/remote/`. Screens never call Firestore directly.
 
 ## Features
@@ -74,15 +73,15 @@ Prompts refer to these IDs. Build only the feature the prompt names.
 - F-05 Wrap-up & Report: session result, Focus Timeline, reflection; daily/weekly/monthly stats (MPAndroidChart)
 - F-06 AI Insight: Gemini via Firebase AI Logic, rule-based fallback, home recommendation card
 - F-08 Completion photo (CameraX) + share intent
-- ~~F-09 Weekly Report (WorkManager) — stretch goal~~
+- F-09 Weekly Report (WorkManager) — not implemented (no WorkManager dependency)
 - F-10 App Widget: start session, remaining time, today's phone checks
-- F-11 Vibration on each stretch — stretch goal
+- F-11 Vibration on each stretch — implemented (`Vibrator` API in FinishActivity & FocusService)
 - F-12 Stretching mission: 10 arm stretches with the accelerometer, skippable
 - F-13 Refocus alert: same non-allowed app over 3 min → one notification
 - F-14 Quick Settings tile: start a session
 - F-15 Calendar: in-app CalendarView in Report that marks study days; tap a day to list its sessions
-- F-16 Personal board: the user's own posts (e.g. study notes) in Firestore; create, read, update, delete; requires login
+- F-16 Personal board / Journal: the user's own posts (e.g. study notes) in Firestore; create, read, update, delete; requires login (`JournalActivity`)
 - F-17 Earphone detection: record Bluetooth earphone (e.g. AirPods) connect/disconnect during a session in `device_states`
 - F-18 Flip to focus: record when the phone lies face down during a session in `device_states`
 - F-19 Earphone start suggestion: when earphones connect and no session is running, suggest starting one (opt-in, at most once every few hours)
-- F-20 Session backup & restore: Firestore upload when a session ends; restore on a new phone (see Firestore)
+- F-20 Session backup & restore: Firestore upload when a session ends; restore and sync on a new phone / reinstall
